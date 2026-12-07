@@ -16,6 +16,23 @@ async function evidence(page, subject) {
 test("case recall accepts source spelling, hides explanations, resumes, and practices misses", async ({ page }) => {
   await evidence(page, "evidence-master-cases");
   await page.getByLabel("Select question", { exact: true }).selectOption("evidence-cases-identify-all");
+  await expect(page.locator(".prompt-text")).toContainText("Old Cops Hear Dogs Bark / While Outlaws Hide Behind Doors / Muttering Unholy Hymns.");
+  await expect(page.locator(".prompt-text")).toContainText("OCHDB / WOHBD / MUH");
+  await expect(page.locator(".answer-indicator")).toHaveText([
+    "Old — Offers to concede felony status",
+    "Cops — Recorded police interrogation, no cross-examination",
+    "Hear — Happened already — police take an affidavit after the disturbance",
+    "Dogs — Danger now — caller describes an assault in progress",
+    "Bark — Broader danger — wounded victim, armed shooter’s whereabouts unknown",
+    "While — Expert relies on an outside lab’s DNA profile",
+    "Outlaws — Remembers making the ID, forgets its basis",
+    "Hide — Letters say he’s heading out with another man",
+    "Behind — Codefendant’s confession names the other defendant",
+    "Doors — Bendectin and the reliability of scientific experts",
+    "Muttering — Sworn cocaine lab certificates, no live analyst",
+    "Unholy — Company lawyers interview employees",
+    "Hymns — Separate TV sale offered to show knowledge",
+  ]);
   await expect(page.locator(".answer-explanation")).toHaveCount(0);
   const hillmon = page.locator('[data-answer-id="evidence-cases-identify-all-hillmon"]');
   await hillmon.getByRole("textbox").click();

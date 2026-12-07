@@ -165,19 +165,46 @@ export const evidenceCases = [
   },
 ];
 
-function identifyCases(key, title, cases) {
-  return drill(`cases-identify-${key}`, title,
-    "Read each fact pattern and name the case. Surnames are enough. Answer or reveal to see the citation and principle.",
-    [g("names", "Name the Case", ...cases.map(item => r(item.key, item.facts, item.short,
-      [item.name, item.listedName, ...item.aliases], `${item.name}, ${item.citation}. Topic: ${item.topic}.`)))],
-    [master, scope, "For holdings and direct opinion links, select the individual case drills in this section."]);
-}
+const caseRecallGroups = [
+  [
+    ["old-chief", "Old", "Offers to concede felony status"],
+    ["crawford", "Cops", "Recorded police interrogation, no cross-examination"],
+    ["hammon", "Hear", "Happened already — police take an affidavit after the disturbance"],
+    ["davis", "Dogs", "Danger now — caller describes an assault in progress"],
+    ["bryant", "Bark", "Broader danger — wounded victim, armed shooter’s whereabouts unknown"],
+  ],
+  [
+    ["williams", "While", "Expert relies on an outside lab’s DNA profile"],
+    ["owens", "Outlaws", "Remembers making the ID, forgets its basis"],
+    ["hillmon", "Hide", "Letters say he’s heading out with another man"],
+    ["bruton", "Behind", "Codefendant’s confession names the other defendant"],
+    ["daubert", "Doors", "Bendectin and the reliability of scientific experts"],
+  ],
+  [
+    ["melendez-diaz", "Muttering", "Sworn cocaine lab certificates, no live analyst"],
+    ["upjohn", "Unholy", "Company lawyers interview employees"],
+    ["huddleston", "Hymns", "Separate TV sale offered to show knowledge"],
+  ],
+];
+
+const caseRecallSentence = caseRecallGroups.map(group => group.map(([, word]) => word).join(" ")).join(" / ");
+const caseRecallAcronym = caseRecallGroups.map(group => group.map(([, word]) => word[0]).join("")).join(" / ");
+const caseRecallRows = caseRecallGroups.flat().map(([key, word, cue]) => {
+  const item = evidenceCases.find(item => item.key === key);
+  return r(key, `${word} — ${cue}`, item.short, [item.name, item.listedName, ...item.aliases],
+    `${item.name}, ${item.citation}. Topic: ${item.topic}.`);
+});
+
+const caseRecallQuestion = drill("cases-identify-all", "Name the Case: All 13 Master-List Cases",
+  `${caseRecallSentence}. Use ${caseRecallAcronym} to recall the list, then name each case from its fact cue. Surnames are enough. Answer or reveal to see the citation and topic.`,
+  [g("names", "Name the Case", ...caseRecallRows)],
+  [master, scope, "For holdings and direct opinion links, select the individual case drills in this section."]);
 
 export const evidenceCaseSubject = {
   id: "evidence-master-cases",
   title: "Master Case List",
   questions: [
-    identifyCases("all", "Name the Case: All 13 Master-List Cases", evidenceCases),
+    caseRecallQuestion,
     ...evidenceCases.map(item => drill(`case-${item.key}`, `${item.short}: ${item.topic}`,
       `${item.facts} Recall the short answer for each issue; explanations appear after answering or revealing.`,
       [g("principles", "Recall the Principle", ...item.rows)],
