@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { courseCatalog } from "./courseData.js";
+import { courseCatalog } from "@catalog";
 import FlowchartStage from "./FlowchartStage.jsx";
 import CompletionConfetti from "./CompletionConfetti.jsx";
+import ProgressBackup from "./ProgressBackup.jsx";
 import {
   findMatchingAnswer,
   findNextFieldAnswerId,
@@ -16,11 +17,15 @@ import {
 import { latestResumableRun, missedAnswerIds, questionRevision, savedRunFor } from "./studyProgress.js";
 import { createProgressStore, createRunId } from "./progressStore.js";
 import { OVERVIEW_COURSE_ID, OVERVIEW_REVIEW_LEVELS, getOverviewQuestionLevel, getOverviewSubjects } from "./overviewReview.js";
+import { OVERVIEW_LISTS_COURSE_ID } from "./overviewLists.js";
 import { nextRandomQuestion } from "./randomPractice.js";
 
-function firstSubjectFor(course) {
-  return course?.subjects[0] ?? null;
-}
+const isArchive = import.meta.env.MODE === "archive";
+const courses = courseCatalog.filter((item) => item.id !== OVERVIEW_LISTS_COURSE_ID);
+const modes = [
+  { id: OVERVIEW_COURSE_ID, label: "Drills" },
+  { id: OVERVIEW_LISTS_COURSE_ID, label: "Lists" },
+];
 
 function firstQuestionFor(subject) {
   return subject?.questions[0] ?? null;
@@ -28,7 +33,7 @@ function firstQuestionFor(subject) {
 
 function questionTypeLabel(question) {
   if (question?.recallMode === "list") return "List recall";
-  return question?.type === "sporcle-grid" ? "Sporcle-style" : "Flowchart";
+  return question?.type === "sporcle-grid" ? "Rule recall" : "Flowchart";
 }
 
 function CourseSources({ question }) {
@@ -255,8 +260,8 @@ function SporcleGrid({
 }
 
 export default function App() {
-  const firstCourse = courseCatalog[0] ?? null;
-  const firstSubject = firstSubjectFor(firstCourse);
+  const firstCourse = courseCatalog.find((item) => item.subjects.length);
+  const firstSubject = getOverviewSubjects(firstCourse, "core")[0];
   const firstQuestion = firstQuestionFor(firstSubject);
 
   const [progressStore] = useState(() => createProgressStore());
@@ -272,6 +277,8 @@ export default function App() {
   const randomBagsRef = useRef(new Map());
 
   const [courseId, setCourseId] = useState(firstCourse?.id ?? "");
+  // Visiting an empty course leaves the current study session and drafts intact.
+  const [emptyCourse, setEmptyCourse] = useState(null);
   const [overviewReviewLevel, setOverviewReviewLevel] = useState("core");
   const [subjectId, setSubjectId] = useState(firstSubject?.id ?? "");
   const [questionId, setQuestionId] = useState(firstQuestion?.id ?? "");
@@ -295,6 +302,8 @@ export default function App() {
     [course, overviewReviewLevel],
   );
   const isOverview = course?.id === OVERVIEW_COURSE_ID;
+  const isOverviewBank = isOverview || course?.id === OVERVIEW_LISTS_COURSE_ID;
+  const studyCourseId = isOverviewBank ? OVERVIEW_COURSE_ID : courseId;
   const reviewLevel = OVERVIEW_REVIEW_LEVELS.find((level) => level.id === overviewReviewLevel);
   const subject = useMemo(
     () => subjects.find((item) => item.id === subjectId) ?? null,
@@ -427,6 +436,7 @@ export default function App() {
   }
 
   function chooseCourse(nextCourseId) {
+    if (nextCourseId === courseId) return;
     const nextCourse = courseCatalog.find((item) => item.id === nextCourseId);
     const nextSubject = getOverviewSubjects(nextCourse, overviewReviewLevel)[0];
     const nextQuestion = firstQuestionFor(nextSubject);
@@ -434,7 +444,18 @@ export default function App() {
     setCourseId(nextCourse?.id ?? "");
     setSubjectId(nextSubject?.id ?? "");
     setQuestionId(nextQuestion?.id ?? "");
-    loadQuestionRun(nextQuestion, "Class switched.");
+    loadQuestionRun(nextQuestion, nextQuestion?.recallMode === "list"
+      ? "Recall the items in any order." : "Choose a blank and start filling from memory.");
+  }
+
+  function openCourse(item) {
+    if (!item.subjects.length) {
+      setConfettiBurst(0);
+      setEmptyCourse(item);
+      return;
+    }
+    setEmptyCourse(null);
+    if (item.id !== studyCourseId) chooseCourse(item.id);
   }
 
   function chooseSubject(nextSubjectId) {
@@ -633,15 +654,47 @@ export default function App() {
     setMessage("Missed answers are now revealed.");
   }
 
-  if (!course || !subject || !question) {
+  const header = (
+    <header className="app-header">
+      <div className="app-heading">
+        <div>
+          <p className="eyebrow">{isArchive ? "Course archive" : "Bar prep"}</p>
+          <h1>RulePath</h1>
+        </div>
+        <ProgressBackup store={progressStore} busy={pendingSaves > 0}
+          onRestored={() => setProgressMap(progressStore.read())} />
+      </div>
+      {!isArchive && (
+        <nav aria-label="Courses" className="course-nav">
+          {courses.map((item) => (
+            <button type="button" key={item.id}
+              aria-pressed={item.id === (emptyCourse?.id ?? studyCourseId)}
+              onClick={() => openCourse(item)}>
+              {item.title}
+            </button>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+
+  if (emptyCourse || !question) {
     return (
       <main className="app-shell">
-        <header className="app-header">
-          <p className="eyebrow">Fall 2026 Memory Trainer</p>
-          <h1>RulePath</h1>
-        </header>
-        <section className="panel">
-          <p>Add class, subject, and question data in src/courseData.js.</p>
+        {header}
+        <section className="panel empty-course" aria-live="polite">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"
+            fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M24 14C19 10 12 9 4 10v27c8-1 15 0 20 4 5-4 12-5 20-4V10c-8-1-15 0-20 4v27" />
+            <path d="M10 18q5 0 9 2m-9 5q5 0 9 2m10-7q4-2 9-2m-9 9q4-2 9-2" />
+          </svg>
+          <h2>{(emptyCourse ?? course)?.title}</h2>
+          <p>No study material yet. Your drills will appear here as you add them this semester.</p>
+          {question && (
+            <button type="button" onClick={() => setEmptyCourse(null)}>
+              Back to {isOverviewBank ? "Overview" : course.title}
+            </button>
+          )}
         </section>
       </main>
     );
@@ -650,31 +703,33 @@ export default function App() {
   return (
     <main className="app-shell">
       {confettiBurst > 0 ? <CompletionConfetti key={confettiBurst} /> : null}
-      <header className="app-header">
-        <p className="eyebrow">{course.term} Memory Trainer</p>
-        <h1>RulePath</h1>
-        <p className="subtitle">
-          Switch by class and subject, then fill the blanks from memory.
-        </p>
-      </header>
+      {header}
 
-      <section className="panel controls-panel">
-        <div className="control-group">
-          <label htmlFor="courseSelect">Class</label>
-          <select
-            ref={controlsRef}
-            id="courseSelect"
-            aria-label="Select class"
-            onChange={(event) => chooseCourse(event.target.value)}
-            value={course.id}
-          >
-            {courseCatalog.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
-            ))}
-          </select>
-        </div>
+      <section className={`panel controls-panel${!isArchive && isOverviewBank ? " overview-controls" : ""}`}>
+        {isArchive ? (
+          <div className="control-group">
+            <label htmlFor="courseSelect">Class</label>
+            <select ref={controlsRef} id="courseSelect" aria-label="Select class"
+              onChange={(event) => chooseCourse(event.target.value)} value={course.id}>
+              {courseCatalog.map((item) => (
+                <option key={item.id} value={item.id}>{item.title}</option>
+              ))}
+            </select>
+          </div>
+        ) : isOverviewBank && (
+          <div className="control-group">
+            <span id="mode-label">Study mode</span>
+            <div className="study-mode" role="group" aria-labelledby="mode-label">
+              {modes.map((mode) => (
+                <button key={mode.id} type="button" aria-pressed={mode.id === courseId}
+                  ref={mode.id === courseId ? controlsRef : null}
+                  onClick={() => chooseCourse(mode.id)}>
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {isOverview ? (
           <div className="control-group">
@@ -696,6 +751,7 @@ export default function App() {
         <div className="control-group">
           <label htmlFor="subjectSelect">Subject</label>
           <select
+            ref={!isArchive && !isOverviewBank ? controlsRef : null}
             id="subjectSelect"
             aria-label="Select subject"
             onChange={(event) => chooseSubject(event.target.value)}
@@ -737,14 +793,14 @@ export default function App() {
           <p className="control-hint" id="randomizeDescription">
             {subject.questions.length < 2
               ? "Only one drill in this subject."
-              : `Explore all ${subject.questions.length} drills in this subject${isOverview ? ` at ${reviewLevel.label.toLowerCase()} depth` : ""}. No repeats until the set is covered this session.`}
+              : `${subject.questions.length} ${course.id === OVERVIEW_LISTS_COURSE_ID ? "lists" : "drills"}${isOverview ? ` at ${reviewLevel.label.toLowerCase()} depth` : ""}. Randomize covers the set before repeating.`}
           </p>
         </div>
         {isOverview ? (
           <p className="review-depth-description" id="overviewReviewDescription">
-            <strong>{reviewLevel.label}:</strong> {reviewLevel.description}
-            {" "}{subjects.reduce((count, item) => count + item.questions.length, 0)} of{" "}
-            {course.subjects.reduce((count, item) => count + item.questions.length, 0)} Overview drills.
+            <strong>{subjects.reduce((count, item) => count + item.questions.length, 0)} of{" "}
+              {course.subjects.reduce((count, item) => count + item.questions.length, 0)} Overview drills</strong>
+            {" · "}{reviewLevel.description}
           </p>
         ) : null}
         {Number.isInteger(course.listLimit) ? (
@@ -768,7 +824,7 @@ export default function App() {
             <p className="mode-label">{questionTypeLabel(question)}</p>
             <h2>{question.title}</h2>
             <p className="meta">
-              {course.title} / {subject.title}
+              {isOverviewBank && !isArchive ? subject.title : `${course.title} / ${subject.title}`}
             </p>
           </div>
           <p className="completion-indicator">
@@ -825,7 +881,7 @@ export default function App() {
 
         <p id="messageText" role="status">{message}</p>
         {question.type === "sporcle-grid" && !isListRecall ? (
-          <p className="keyboard-hint" id="gridKeyboardHint">Tab moves to the next answer box; Shift+Tab moves back. Unfinished text stays in each box. Use ↓ or ↑ to cycle through unanswered blanks. Press Enter to check an answer. Escape returns to study controls.</p>
+          <p className="keyboard-hint" id="gridKeyboardHint">Enter checks your answer. Tab and Shift+Tab move between blanks. ↑ and ↓ cycle through unanswered blanks. Escape returns to study controls.</p>
         ) : null}
         <p className="study-summary">
           Full attempts: {currentProgress?.attempts ?? 0} · Best: {currentProgress?.bestScore ?? 0}/{answers.length}

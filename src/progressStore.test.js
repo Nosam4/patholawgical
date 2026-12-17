@@ -243,3 +243,101 @@ test("consolidation removes only the pending keys captured before the committed 
   assert.ok(storage.getItem(extraKey), "uncaptured operation stays durable");
   assert.deepEqual(store.read().q.run.guessedIds, ["a", "b"]);
 });
+
+test("backups include legacy scores, unseen courses, practice and uncommitted answers", async () => {
+  const storage = memoryStorage();
+  storage.setItem("unrelated", "private");
+  storage.setItem(STORAGE_KEY, JSON.stringify({ retired: { attempts: 3, bestScore: 2 } }));
+  const source = createProgressStore({ storage, locks: serialLocks() });
+  await source.save(update(["a"], { closed: true }));
+  await source.save(update(["b"], { practice: true, targetIds: ["b", "c"], newRun: true }));
+  const pending = source.save(update(["c"], { question: { ...question, id: "hidden" } }));
+  const backup = source.exportBackup();
+  assert.equal(JSON.parse(backup).format, STORAGE_KEY);
+  assert.doesNotMatch(backup, /unrelated|private|:pending:/);
+  await pending;
+
+  const destination = memoryStorage();
+  const store = createProgressStore({ storage: destination, locks: serialLocks() });
+  assert.deepEqual(await store.importBackup(backup), { restored: 3, skipped: 0, remaining: 0 });
+  const reloaded = createProgressStore({ storage: destination, locks: serialLocks() });
+  assert.deepEqual(reloaded.read(), source.read());
+  assert.deepEqual(await reloaded.importBackup(backup), { restored: 0, skipped: 3, remaining: 0 });
+  assert.equal(destination.length, 3);
+});
+
+test("import protects legacy, stored, damaged and newly staged local records", async () => {
+  const storage = memoryStorage();
+  storage.setItem(STORAGE_KEY, JSON.stringify({ old: { attempts: 7 } }));
+  storage.setItem(`${PROGRESS_ENTRY_PREFIX}damaged`, "invalid");
+  const store = createProgressStore({ storage, locks: serialLocks() });
+  await store.save(update(["a"]));
+  const backup = JSON.stringify({ format: STORAGE_KEY, progress: {
+    old: { attempts: 1 }, q: { attempts: 1 }, damaged: { attempts: 1 },
+    other: { attempts: 1 }, missing: { attempts: 1 },
+  } });
+  const importing = store.importBackup(backup);
+  // Simulate a second tab that starts a run and reloads before consolidation.
+  const other = createProgressStore({ storage, locks: { request: () => new Promise(() => {}) } });
+  void other.save(update(["b"], { question: { ...question, id: "other" } }));
+  assert.deepEqual(await importing, { restored: 1, skipped: 4, remaining: 0 });
+  const results = store.read();
+  assert.equal(results.old.attempts, 7);
+  assert.deepEqual(results.q.run.guessedIds, ["a"]);
+  assert.equal(storage.getItem(`${PROGRESS_ENTRY_PREFIX}damaged`), "invalid");
+  assert.deepEqual(results.other.run.guessedIds, ["b"]);
+  assert.equal(storage.getItem(`${PROGRESS_ENTRY_PREFIX}other`), null);
+  assert.equal(results.missing.attempts, 1);
+});
+
+test("invalid backup files are rejected before any record is written", async () => {
+  const storage = memoryStorage();
+  const store = createProgressStore({ storage, locks: serialLocks() });
+  const valid = { attempts: 2 };
+  for (const file of [
+    "{", "null", JSON.stringify({ format: "other", progress: { valid } }),
+    JSON.stringify({ format: STORAGE_KEY, progress: [] }),
+    JSON.stringify({ format: STORAGE_KEY, progress: { valid, ["__proto__"]: valid } }),
+    JSON.stringify({ format: STORAGE_KEY, progress: { valid, bad: { bestScore: -1 } } }),
+    JSON.stringify({ format: STORAGE_KEY, progress: { valid, bad: { attempts: 3, lastAttempted: {} } } }),
+    JSON.stringify({ format: STORAGE_KEY, progress: { valid, bad: {
+      revision: "test", run: { targetIds: ["a"], guessedIds: ["b"] },
+    } } }),
+  ]) {
+    await assert.rejects(store.importBackup(file), /valid RulePath/);
+    assert.equal(storage.length, 0);
+  }
+});
+
+test("import reports partial writes, allows retries and requires coordinated storage", async () => {
+  const storage = memoryStorage();
+  const backup = JSON.stringify({ format: STORAGE_KEY, progress: {
+    first: { attempts: 1 }, second: { attempts: 2 },
+  } });
+  const temporary = createProgressStore({ storage, locks: {} });
+  await temporary.save(update(["b"]));
+  assert.deepEqual(JSON.parse(temporary.exportBackup()).progress.q.run.guessedIds, ["b"]);
+  await assert.rejects(temporary.importBackup(backup), /browser storage/);
+  assert.equal(storage.length, 0);
+
+  const store = createProgressStore({ storage, locks: serialLocks() });
+  const set = storage.setItem;
+  storage.setItem = (key, value) => {
+    if (storage.length) throw Error("quota");
+    set(key, value);
+  };
+  assert.deepEqual(await store.importBackup(backup), { restored: 1, skipped: 0, remaining: 1 });
+  storage.setItem = set;
+  assert.deepEqual(await store.importBackup(backup), { restored: 1, skipped: 1, remaining: 0 });
+  assert.deepEqual(store.read(), JSON.parse(backup).progress);
+});
+
+test("unreadable legacy progress cannot be shadowed during import", async () => {
+  const storage = memoryStorage();
+  storage.setItem(STORAGE_KEY, "{");
+  const store = createProgressStore({ storage, locks: serialLocks() });
+  const file = JSON.stringify({ format: STORAGE_KEY, progress: { q: { attempts: 2 } } });
+  assert.deepEqual(await store.importBackup(file), { restored: 0, skipped: 0, remaining: 1 });
+  assert.equal(storage.length, 1);
+  assert.equal(storage.getItem(STORAGE_KEY), "{");
+});

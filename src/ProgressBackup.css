@@ -1,0 +1,84 @@
+.progress-backup-trigger,
+.progress-backup .backup-close {
+  width: auto;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  color: var(--accent);
+  background: var(--panel);
+}
+
+.progress-backup-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #bcd0cd;
+  white-space: nowrap;
+}
+
+.progress-backup-trigger:hover,
+.progress-backup .backup-close:hover {
+  background: var(--accent-soft);
+  filter: none;
+}
+
+.progress-backup {
+  width: min(450px, calc(100% - 32px));
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid #d7dddf;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 20px 64px #12242c2e;
+}
+
+.progress-backup::backdrop {
+  background: #12242c66;
+}
+
+.backup-heading,
+.backup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.backup-heading h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.progress-backup p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.backup-actions {
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.backup-actions button {
+  flex: 1 0 auto;
+  min-height: 44px;
+}
+
+.backup-actions .backup-import {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: var(--panel);
+}
+
+.progress-backup [role="status"] {
+  color: var(--accent);
+}
+
+.progress-backup [role="status"]:empty {
+  margin: 0;
+}
+
+.progress-backup [role="alert"] {
+  color: var(--accent-strong);
+}

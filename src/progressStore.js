@@ -1,4 +1,5 @@
 import { getQuestionAnswers, readProgressMap, STORAGE_KEY } from "./quizLogic.js";
+import { exportBackup, parseBackup } from "./progressBackup.js";
 import { questionRevision, saveRun, validAnswerIds } from "./studyProgress.js";
 
 export const PROGRESS_ENTRY_PREFIX = `${STORAGE_KEY}:question:`;
@@ -141,9 +142,10 @@ export function createProgressStore(options = {}) {
   let memoryOnly = false;
   const writerId = createRunId();
   let sequence = 0;
+  const snapshot = () => replayOperations(readStoredMap(storage), pendingOperations(storage)).map;
   const read = () => {
     if (memoryOnly) return memory;
-    try { memory = replayOperations(readStoredMap(storage), pendingOperations(storage)).map; }
+    try { memory = snapshot(); }
     catch { /* Retain the usable in-memory session. */ }
     return memory;
   };
@@ -151,6 +153,41 @@ export function createProgressStore(options = {}) {
 
   return {
     read,
+    // Export the same consolidated view the app reads, including accepted
+    // answers still in the journal, without copying unrelated browser storage.
+    exportBackup: () => exportBackup(memoryOnly ? memory : snapshot()),
+    async importBackup(text) {
+      const entries = parseBackup(text);
+      if (memoryOnly || !storage || typeof locks?.request !== "function") {
+        throw new Error("Import needs browser storage and Web Locks. No progress changed.");
+      }
+      let restored = 0;
+      let skipped = 0;
+      try {
+        for (const [id, entry] of entries) {
+          // Recheck all three sources inside the save lock. A different tab
+          // may have started the drill while the file was being read.
+          await locks.request(`${PROGRESS_ENTRY_PREFIX}${id}`, () => {
+            const key = entryKey(id);
+            // Unlike ordinary reads, an unreadable legacy map must stop an
+            // import so a new entry cannot shadow a score we failed to see.
+            const legacy = JSON.parse(storage.getItem(STORAGE_KEY) ?? "{}");
+            if (storage.getItem(key) !== null || Object.hasOwn(legacy, id)
+              || pendingOperations(storage, id).length) {
+              skipped += 1;
+              return;
+            }
+            storage.setItem(key, JSON.stringify(entry));
+            restored += 1;
+          });
+        }
+      } catch {
+        // A full storage quota may interrupt an import. Keep successful
+        // additions and make retries safe by skipping them on the next pass.
+      }
+      read();
+      return { restored, skipped, remaining: entries.length - restored - skipped };
+    },
     async save(update) {
       const apply = (map) => {
         const result = updateProgressEntry({ ...update, entry: map[update.question.id] });

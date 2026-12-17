@@ -1,12 +1,26 @@
 import { defineConfig } from "@playwright/test";
 
+const barPrep = "http://127.0.0.1:4174/patholawgical/";
+const archive = "http://127.0.0.1:4175/patholawgical/";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
-  use: { baseURL: "http://127.0.0.1:4174/patholawgical/", browserName: "chromium", trace: "retain-on-failure" },
-  webServer: {
-    command: "npm run preview -- --port 4174 --strictPort",
-    url: "http://127.0.0.1:4174/patholawgical/",
-    reuseExistingServer: !process.env.CI,
-  },
+  use: { browserName: "chromium", trace: "retain-on-failure" },
+  projects: [
+    { name: "bar-prep", testMatch: "**/barPrep.spec.js", use: { baseURL: barPrep } },
+    { name: "archive", testIgnore: "**/barPrep.spec.js", use: { baseURL: archive } },
+  ],
+  webServer: [
+    {
+      command: "npm run preview -- --port 4174 --strictPort",
+      url: barPrep,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run build:archive && npm run preview -- --mode archive --port 4175 --strictPort",
+      url: archive,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

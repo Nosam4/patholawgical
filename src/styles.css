@@ -37,17 +37,26 @@ select {
 .app-shell {
   width: min(1200px, 100%);
   margin: 0 auto;
-  padding: 28px 16px 40px;
+  padding: 22px 16px 40px;
+}
+
+.app-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .app-header h1 {
-  margin: 0 0 4px;
-  font-size: clamp(2rem, 3.8vw, 3rem);
-  letter-spacing: 0.01em;
+  margin: 0;
+  font-size: clamp(1.75rem, 3.8vw, 2.3rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
 }
 
 .eyebrow {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--accent);
   font-weight: 700;
   text-transform: uppercase;
@@ -55,9 +64,49 @@ select {
   letter-spacing: 0.12em;
 }
 
-.subtitle {
-  margin: 0;
+.course-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 3vw, 32px);
+  border-bottom: 1px solid #d7dddf;
+  margin-top: 14px;
+}
+
+.course-nav button {
+  width: auto;
+  background: transparent;
+  min-height: 46px;
+  padding: 10px 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
   color: var(--muted);
+  margin-bottom: -1px;
+}
+
+.course-nav button:hover,
+.course-nav button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.panel.empty-course {
+  text-align: center;
+  padding: clamp(40px, 8vw, 90px) 20px;
+}
+
+.empty-course svg {
+  color: var(--accent);
+}
+
+.empty-course h2 {
+  margin: 12px 0 6px;
+}
+
+.empty-course p {
+  color: var(--muted);
+  line-height: 1.5;
+  max-width: 39ch;
+  margin: 0 auto 24px;
 }
 
 .panel {
@@ -77,7 +126,77 @@ select {
 .control-group {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 6px;
+}
+
+.study-mode {
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #edf2f2;
+}
+
+.study-mode button {
+  flex: 1;
+  font-size: 0.94rem;
+  min-height: 38px;
+  padding: 5px 10px;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 7px;
+}
+
+.study-mode button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+
+.control-group select {
+  min-height: 44px;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 950px) {
+  .overview-controls {
+    grid-template-columns: 155px 150px minmax(210px, 1fr) 1.8fr;
+  }
+
+  .overview-controls:has(.list-bank-description) {
+    grid-template-columns: 155px 1fr 1.8fr;
+  }
+
+  .overview-controls .control-group:has(#questionSelect) {
+    grid-column: -2 / -1;
+    grid-row: 1 / 3;
+  }
+
+  .overview-controls .review-depth-description,
+  .overview-controls .list-bank-description {
+    grid-column: 1 / -2;
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 949px) {
+  .overview-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .overview-controls .control-group:has(#subjectSelect),
+  .overview-controls .control-group:has(#questionSelect) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 540px) {
+  .app-shell { padding: 16px 12px 30px; }
+  .course-nav { margin-top: 10px; justify-content: space-between; gap: 0 8px; }
+  .course-nav button { font-size: clamp(0.74rem, 3.5vw, 0.93rem); }
+  .study-mode button { padding-inline: 4px; }
+  .overview-controls .control-group:has(#reviewDepthSelect) select { padding-inline: 6px; }
+  .overview-controls:has(.list-bank-description) { grid-template-columns: 1fr; }
 }
 
 .question-picker {
@@ -114,7 +233,8 @@ select {
   line-height: 1.45;
 }
 
-label {
+label,
+#mode-label {
   font-size: 0.92rem;
   font-weight: 600;
 }
@@ -372,6 +492,7 @@ button:focus-visible, select:focus-visible, a:focus-visible {
 .resume-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .resume-panel p { margin: 0; }
 .keyboard-hint, .study-summary { color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+.quiz-panel .keyboard-hint, .quiz-panel .study-summary { margin: 8px 0 0; }
 .back-to-controls { margin-top: 16px; }
 
 @media (max-width: 760px) {
@@ -414,6 +535,10 @@ button:focus-visible, select:focus-visible, a:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.overview-controls ~ .sporcle-panel .sporcle-grid:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .sporcle-column {

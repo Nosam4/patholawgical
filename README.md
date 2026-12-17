@@ -1,12 +1,27 @@
 # RulePath
 
-A React/Vite app for memorizing black-letter law through flowcharts and Sporcle-style blanks.
+RulePath opens to **Overview of Florida Law**. Choose **Drills** for 245
+questions across nine subjects or **Lists** for 13 recall exercises. **Survey**
+and **Multistate** have their own course tabs. Visiting an empty tab keeps your
+place in Overview, including any draft still on screen.
 
-Live site: https://nosam4.github.io/patholawgical/
+[GitHub Pages site](https://nosam4.github.io/patholawgical/)
+
+## Back up or restore progress
+
+Use **Progress backup → Export progress** in the browser and at the address
+where you studied. The JSON file includes scores, missed answers and unfinished
+runs for active and archived courses. Keep it private because it also contains
+answer text used to identify the version of each question. Unsubmitted text
+stays out of the backup.
+
+Use **Progress backup → Import progress** to restore missing records. Import
+preserves records already in this browser. A different website address or local
+port has separate browser storage. Git archives preserve the curriculum only.
 
 ## What it does
 
-- Organizes prompts by Fall 2026 class, subject, and question.
+- Organizes material by course, subject, and question. **Resume saved run** offers only active courses.
 - **Randomize** beside the Question selector picks another drill in the current
   subject. It uses a shuffled set without repeats until the set is covered, respects
   Overview review depth, and restores unfinished runs. Each subject/depth keeps
@@ -31,7 +46,7 @@ Live site: https://nosam4.github.io/patholawgical/
   keep each drill intact. Switching depth preserves saved progress; resuming a
   drill outside the selected depth opens the level needed to show it. See
   [coverage and selection rationale](docs/overview-review-levels.md).
-- **Overview | Lists** is a separate 13-list bank, capped at 15, for recalling complete
+- **Lists** is a separate 13-list bank, capped at 15, for recalling complete
   requirements, prerequisites, and categories without individual clues. Use one
   input to enter items in any order, reveal omissions, and practice misses.
   It includes the six-item arrest-warrant course checklist and a seven-group
@@ -61,6 +76,33 @@ Live site: https://nosam4.github.io/patholawgical/
   browser focus navigation allowing access to links and controls outside the grid.
   Unfinished text stays in each box while moving between answers. Press Enter to
   check the selected answer; Escape returns to study controls.
+- Florida Civil Procedure: Timelines opens with the professor's **FL Civ —
+  Numbers to Know** core: 23 blanks covering the handout's 12 timing rows and
+  3 other-number rows. Course material notes distinguish the handout's
+  summary-judgment discrepancy and shorthand from current-rule clarifications.
+  The comprehensive mixed review is optional; existing drill IDs and progress
+  remain unchanged.
+
+## Restore archived courses
+
+The six archived courses retain all their drills, source files and tests.
+The standard build includes only the courses listed in
+[`src/activeCourses.js`](src/activeCourses.js).
+
+- **View the original eight entries locally.** Run `npm run dev:archive` and use
+  the URL printed by Vite. This opens the full catalog with its Class menu. Stop
+  the server and run `npm run dev` to return to bar prep.
+- **Restore one course to bar prep.** Copy its import from
+  [`src/courseData.js`](src/courseData.js) into [`src/activeCourses.js`](src/activeCourses.js).
+  Add its variable to the `courseCatalog` array and run `npm run build`. For example,
+  use `import evidence from "./courses/evidence.js";` and append `evidence`.
+  Keep the original question IDs so existing progress still matches.
+- **Inspect the previous catalog.** Run `git show 47fd85e:src/courseData.js`
+  to see the version on GitHub before the split without switching branches.
+
+<details>
+<summary>Archived course notes</summary>
+
 - Includes a source-backed Professional Responsibility / MPRE curriculum covering
   Model Rules 1–8.
 - Evidence → **Hearsay Exception Elements** adds eight drills from the recent
@@ -110,12 +152,7 @@ Live site: https://nosam4.github.io/patholawgical/
   the Writing Option 1 rubric: the seven-step order, each rubric item, and an
   optional fact-to-test practice pattern. Rubric point values are shown as context;
   quiz scores count recalled boxes, not essay points.
-- Florida Civil Procedure: Timelines opens with the professor's **FL Civ —
-  Numbers to Know** core: 23 blanks covering the handout's 12 timing rows and
-  3 other-number rows. Course material notes distinguish the handout's
-  summary-judgment discrepancy and shorthand from current-rule clarifications.
-  The comprehensive mixed review is optional; existing drill IDs and progress
-  remain unchanged.
+</details>
 
 ## Run locally
 
@@ -142,9 +179,9 @@ npm run build
 npm run test:browser
 ```
 
-The deployment workflow runs the unit tests, builds the site, and runs Chromium
-checks for resume, scoring, keyboard navigation, and revealed desktop/mobile
-flowchart layouts before uploading the Pages artifact.
+Playwright checks the active build in `dist/` and builds a full catalog preview
+in `dist-archive/` for the original browser tests. GitHub Pages uploads only
+`dist/` after both suites pass.
 
 Progress stays on the current browser and origin; it does not sync between devices.
 Tabs coordinate saves per question. Shared runs merge recalled answers and count
@@ -162,9 +199,11 @@ legal audit of the curriculum.
 
 ## Add more questions
 
-Edit `/Users/masonrussell/Desktop/PathoLAWgical/src/courseData.js`, or keep a large
-curriculum in a dedicated module such as
-`/Users/masonrussell/Desktop/PathoLAWgical/src/professionalResponsibilityQuestions.js`.
+Add the first subject with its questions to [Survey](src/courses/survey.js)
+or [Multistate](src/courses/multistate.js). The empty state disappears when
+the course has a subject. Follow the structure in [Overview](src/courses/overview.js).
+Keep question IDs unique across the archive and the active courses. Prefix new
+IDs with `survey-` or `multistate-` to avoid collisions.
 
 Each class has:
 
