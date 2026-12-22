@@ -34,7 +34,7 @@ test("percentage answers reject contradictory comparison operators", async ({ pa
   await page.goto("./");
   await page.getByLabel("Select class", { exact: true }).selectOption("overview-of-florida-law-fall-2026");
   await page.getByLabel("Select review depth", { exact: true }).selectOption("comprehensive");
-  await page.getByLabel("Select subject", { exact: true }).selectOption("florida-business-entities");
+  await page.getByLabel("Select subject", { exact: true }).selectOption("florida-corporations");
   await page.getByLabel("Select question", { exact: true }).selectOption("fl-be-federal-securities");
   const row = page.locator('[data-answer-id="fl-be-short-swing-owner"]');
   await row.getByRole("textbox").click();

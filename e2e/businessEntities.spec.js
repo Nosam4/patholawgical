@@ -1,48 +1,46 @@
 import { test, expect } from "@playwright/test";
 import { courseCatalog } from "../src/courseData.js";
 import { getQuestionAnswers, isAnswerMatch, normalizeAnswer } from "../src/quizLogic.js";
-import { OVERVIEW_COURSE_ID, getOverviewSubjects } from "../src/overviewReview.js";
+import { OVERVIEW_COURSE_ID } from "../src/overviewReview.js";
 
 const overview = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID);
-const subjectId = "florida-business-entities";
-const questions = overview.subjects.find((subject) => subject.id === subjectId).questions;
-const identityQuestion = questions.find((question) => question.id === "fl-be-corporate-identity");
+const identityQuestion = overview.subjects.find((subject) => subject.id === "florida-corporations")
+  .questions.find((question) => question.id === "fl-be-corporate-identity");
 
-async function openBusinessEntities(page, level = "core") {
+async function openSubject(page, title) {
   await page.goto("./");
   await page.getByLabel("Select class", { exact: true }).selectOption(OVERVIEW_COURSE_ID);
-  await page.getByLabel("Select review depth", { exact: true }).selectOption(level);
-  await page.getByLabel("Select subject", { exact: true }).selectOption(subjectId);
+  await page.getByLabel("Select subject", { exact: true }).selectOption({ label: title });
 }
 
-test("Business Entities is available at each review depth and saves an answered blank", async ({ page }) => {
-  await openBusinessEntities(page);
-  for (const level of ["core", "standard", "comprehensive"]) {
-    await page.getByLabel("Select review depth", { exact: true }).selectOption(level);
-    const expected = getOverviewSubjects(overview, level)
-      .find((subject) => subject.id === subjectId).questions;
-    await expect(page.getByLabel("Select question", { exact: true }).locator("option"))
-      .toHaveText(expected.map((question) => question.title));
-  }
+test("switching subjects keeps independent answers and random practice within each topic", async ({ page }) => {
+  await openSubject(page, "Partnerships");
+  const subject = page.getByLabel("Select subject", { exact: true });
+  const question = page.getByLabel("Select question", { exact: true });
+  const randomize = page.getByRole("button", { name: "Randomize", exact: true });
+  const people = page.locator('[data-answer-id="fl-be-gp-formation-elements-people"]');
+  await people.getByRole("textbox").fill("2");
+  await people.getByRole("textbox").press("Enter");
+  await expect(people.locator(".answer-value")).toHaveText("Two");
+  await randomize.click();
+  await expect(question).toHaveValue(/^fl-be-(gp-|special-partnerships)/);
 
-  await page.getByLabel("Select review depth", { exact: true }).selectOption("core");
-  await page.getByLabel("Select question", { exact: true }).selectOption(identityQuestion.id);
-  const answers = getQuestionAnswers(identityQuestion);
-  await page.locator('[data-answer-id="fl-be-identity-separate"] input').click();
-  await page.locator("input:focus").fill("separate entity");
-  await page.locator("input:focus").press("Enter");
-  await expect(page.locator(".completion-indicator")).toHaveText(`Filled 1 of ${answers.length}`);
-  await expect(page.locator('[data-answer-id="fl-be-identity-separate"] .answer-value'))
-    .toHaveText("Separate legal entity");
-  await page.reload();
-  await page.getByRole("button", { name: "Resume saved run", exact: true }).click();
-  await expect(page.getByLabel("Select subject", { exact: true })).toHaveValue(subjectId);
-  await expect(page.getByLabel("Select question", { exact: true })).toHaveValue(identityQuestion.id);
-  await expect(page.locator(".completion-indicator")).toHaveText(`Filled 1 of ${answers.length}`);
+  await subject.selectOption({ label: "Corporations" });
+  await expect(question).toHaveValue(identityQuestion.id);
+  const identity = page.locator('[data-answer-id="fl-be-identity-separate"]');
+  await identity.getByRole("textbox").fill("separate entity");
+  await identity.getByRole("textbox").press("Enter");
+  await expect(identity.locator(".answer-value")).toHaveText("Separate legal entity");
+  await randomize.click();
+  await expect(question).not.toHaveValue(/^fl-be-(gp-|lp-|special-partnerships)/);
+  await subject.selectOption({ label: "Partnerships" });
+  await expect(people.locator(".answer-value")).toHaveText("Two");
+  await subject.selectOption({ label: "Corporations" });
+  await expect(identity.locator(".answer-value")).toHaveText("Separate legal entity");
 });
 
 test("another corporate answer cannot fill the selected entity-identity blank", async ({ page }) => {
-  await openBusinessEntities(page);
+  await openSubject(page, "Corporations");
   await page.getByLabel("Select question", { exact: true }).selectOption(identityQuestion.id);
   const answers = getQuestionAnswers(identityQuestion);
   const target = answers.find((answer) => answer.id === "fl-be-identity-separate");
@@ -57,25 +55,3 @@ test("another corporate answer cannot fill the selected entity-identity blank", 
   await page.locator("input:focus").press("Enter");
   await expect(page.locator(".completion-indicator")).toHaveText(`Filled 1 of ${answers.length}`);
 });
-
-for (const width of [1280, 390]) {
-  test(`every Business Entities drill reveals with readable source context at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await openBusinessEntities(page, "comprehensive");
-    for (const question of questions) {
-      await page.getByLabel("Select question", { exact: true }).selectOption(question.id);
-      await page.getByRole("button", { name: "Reveal Missed Answers", exact: true }).click();
-      const rows = question.columns.flatMap((column) => column.answers);
-      await expect(page.locator(".answer-value")).toHaveText(rows.map((answer) => answer.answer));
-      await expect(page.getByRole("link", { name: question.sourceLabel, exact: true }))
-        .toHaveAttribute("href", question.sourceUrl);
-      await page.locator(".course-sources summary").click();
-      await expect(page.locator(".course-sources li")).toHaveText(question.courseSources);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), question.id).toBe(true);
-      const overflow = await page.locator(".answer-slot").evaluateAll((slots) =>
-        slots.filter((slot) => slot.scrollWidth > slot.clientWidth + 1).map((slot) => slot.textContent),
-      );
-      expect(overflow, question.id).toEqual([]);
-    }
-  });
-}

@@ -1,7 +1,8 @@
 # RulePath
 
-RulePath opens to **Overview of Florida Law**. Choose **Drills** for 245
-questions across nine subjects or **Lists** for 13 recall exercises. **Survey**
+RulePath opens to **Overview of Florida Law**. Choose **Drills** for 286
+questions across ten subjects or **Lists** for 13 focused checklists
+drawn from those same questions. **Survey**
 and **Multistate** have their own course tabs. Visiting an empty tab keeps your
 place in Overview, including any draft still on screen.
 
@@ -46,21 +47,24 @@ port has separate browser storage. Git archives preserve the curriculum only.
   keep each drill intact. Switching depth preserves saved progress; resuming a
   drill outside the selected depth opens the level needed to show it. See
   [coverage and selection rationale](docs/overview-review-levels.md).
-- **Lists** is a separate 13-list bank, capped at 15, for recalling complete
-  requirements, prerequisites, and categories without individual clues. Use one
-  input to enter items in any order, reveal omissions, and practice misses.
-  It includes the six-item arrest-warrant course checklist and a seven-group
-  current-rule companion. Original Overview progress remains separate. See
-  [pilot coverage and sources](docs/overview-lists-pilot.md).
+- **Lists** uses 56 answers from 13 Drills across five subjects. Type one
+  item at a time in any order without individual clues. Switch to **Drills**
+  to open the matching question, including any related practice beyond the
+  checklist. Switching back opens that checklist. All 13 remain available
+  regardless of review depth. Each format keeps its own scores and unfinished
+  runs. See [checklist coverage and sources](docs/overview-lists-pilot.md).
+- **UCC 9: Secured Transactions** has 46 drills with 299 blanks across three
+  review depths. Practice tracing proceeds, comparing creditors, and applying
+  default remedies. Each drill points to the Bruce handout and Florida law.
+  See [coverage and model UCC comparisons](docs/secured-transactions-curriculum.md).
 - Overview of Florida Law → **Florida Criminal Procedure** adds course-based
   recall drills across Core, Standard, and Comprehensive, with source-page
   references and clarifications for updated Florida rules. See
   [curriculum sources and corrections](docs/florida-criminal-procedure-curriculum.md).
-- Overview of Florida Law → **Business Entities** adds 50 recall drills with 360
-  blanks covering corporations, partnerships, and LLCs across all three review
-  depths. Each drill includes course PDF references and legal-source links, with
-  current-law clarifications. The Geis Corporations and Partnerships handouts
-  supply additional voting, officer, transfer, authority-filing, and LP drills.
+- **Partnerships** has 14 drills with 110 blanks covering general partnerships,
+  LLPs, LPs, and LLLPs. **Corporations** has 36 drills with 249 blanks,
+  including eight LLC drills from the Geis Corporations handout. Both subjects
+  support all three review depths and retain the original scores and saved runs.
   See [coverage and corrections](docs/florida-business-entities-curriculum.md).
 - Overview of Florida Law → **Florida Trusts** and **Florida Wills** add original
   recall drills from `FL.Kramer.Trusts.pdf` and `FL.Kramer.Wills.pdf`. Each subject

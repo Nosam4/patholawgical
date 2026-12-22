@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courseCatalog } from "./courseData.js";
-import { OVERVIEW_LISTS_COURSE_ID, OVERVIEW_LIST_LIMIT, overviewListQuestions, overviewListsCourse } from "./overviewLists.js";
+import { OVERVIEW_LISTS_COURSE_ID, overviewListQuestions, overviewListsCourse } from "./overviewLists.js";
 import { OVERVIEW_COURSE_ID, getOverviewSubjects } from "./overviewReview.js";
 import { findMatchingAnswer, getColumnMnemonicClues, getQuestionAnswers, normalizeAnswer } from "./quizLogic.js";
 import { latestResumableRun, missedAnswerIds, questionRevision, saveRun, savedRunFor } from "./studyProgress.js";
@@ -65,21 +65,55 @@ test("CANT preserves class-action scores and resumes answers from the original o
   assert.deepEqual(savedRunFor(question, saved[question.id]).guessedIds, [legacyIds[0], legacyIds[1], legacyIds[3]]);
 });
 
-test("the thirteen-list bank stays under its fifteen-list ceiling across all review depths", () => {
+test("all 13 focused lists are available at every depth and come from scored drill columns", () => {
   assert.equal(courseCatalog.find((course) => course.id === OVERVIEW_LISTS_COURSE_ID), overviewListsCourse);
   assert.equal(overviewListQuestions.length, 13);
-  assert.equal(OVERVIEW_LIST_LIMIT, 15);
-  assert.equal(overviewListsCourse.listLimit, OVERVIEW_LIST_LIMIT);
-  assert.ok(overviewListQuestions.length <= OVERVIEW_LIST_LIMIT);
   assert.equal(overviewListsCourse.subjects.length, 5);
   assert.ok(overviewListsCourse.subjects.every((subject) => subject.questions.length));
   for (const level of ["core", "standard", "comprehensive"]) {
     assert.equal(getOverviewSubjects(overviewListsCourse, level), overviewListsCourse.subjects);
   }
   const overview = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID);
-  assert.ok(overview.subjects.every((subject) =>
-    subject.questions.every((question) => !overviewListQuestions.includes(question)),
-  ));
+  const expected = {
+    "arrest-warrant-course-contents": ["fl-crimpro-arrest-warrant-course-contents", 6],
+    "arrest-warrant-rule-requirements": ["fl-crimpro-arrest-warrant-rule-requirements", 7],
+    "first-appearance-advice": ["fl-crimpro-first-appearance", 4],
+    "claim-for-relief": ["fl-civpro-pleadings", 3],
+    "class-prerequisites": ["fl-civpro-class-actions", 4],
+    "initial-disclosures": ["fl-civpro-initial-disclosures", 4],
+    "waivable-defenses": ["fl-civpro-pre-answer-motions", 4],
+    "articles-contents": ["fl-be-formation", 5],
+    "corporate-distribution-solvency": ["fl-be-distributions", 2],
+    "negotiable-instrument-requirements": ["ucc-3-is-the-note-cash", 6],
+    "transfer-warranties": ["ucc-3-transfer-warranties", 5],
+    "attachment-requirements": ["ucc-9-attachment-requirements", 3],
+    "financing-statement-contents": ["ucc-9-financing-statement-contents", 3],
+  };
+  for (const [name, [drillId, size]] of Object.entries(expected)) {
+    const list = overviewListQuestions.find((item) => item.id === `fl-lists-${name}`);
+    assert.equal(list.drillId, drillId);
+    const subject = overview.subjects.find((item) => item.id === list.subjectId);
+    const drill = subject.questions.find((question) => question.id === drillId);
+    const column = drill.columns.find((item) => item.list?.id === list.id);
+    assert.equal(column.answers.length, size);
+    assert.equal(getQuestionAnswers(list).length, size);
+    assert.ok(list.listExplanation);
+    assert.equal(list.listExplanation, column.explanation);
+    assert.equal(list.courseSources, drill.courseSources);
+    assert.equal(list.sourceUrl, drill.sourceUrl);
+    assert.equal(list.sourceLabel, drill.sourceLabel);
+    assert.equal(list.contentVersion, drill.contentVersion);
+    for (const order of [column.list.order, list.progressAnswerOrder]) {
+      if (order) assert.deepEqual([...order].sort(), column.answers.map((answer) => answer.listId).sort());
+    }
+    for (const answer of column.answers) {
+      assert.ok(getQuestionAnswers(drill).includes(answer), answer.id);
+      const item = getQuestionAnswers(list).find((entry) => entry.id === answer.listId);
+      assert.equal(item.answer, answer.answer);
+      assert.equal(item.explanation, answer.explanation);
+      assert.equal(item.acceptedAnswers, answer.acceptedAnswers);
+    }
+  }
 });
 
 test("list progress IDs cannot collide with existing drills or answers", () => {
@@ -149,10 +183,10 @@ test("each list supports unprompted recall with unambiguous aliases in any order
   }
 });
 
-test("a saved list run preserves existing Overview scores and resumes into the new class", () => {
-  const original = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID)
-    .subjects.flatMap((subject) => subject.questions).find((question) => question.id === "fl-crimpro-warrants");
+test("saved list runs and missed practice preserve the matching drill's history", () => {
   const question = overviewListsCourse.subjects[0].questions[0];
+  const original = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID)
+    .subjects.flatMap((subject) => subject.questions).find((item) => item.id === question.drillId);
   const originalIds = getQuestionAnswers(original).map((answer) => answer.id);
   let progressMap = saveRun({ progressMap: {}, question: original, targetIds: originalIds,
     guessedIds: new Set([originalIds[0]]), closed: true, now: 100 });

@@ -1,76 +1,55 @@
-# Overview | Lists pilot
+# Overview checklists
 
-Added October 23, 2026; curated expansion October 24, 2026. The bank contains
-**13 lists with a firm ceiling of 15**. Select **Overview | Lists** in the Class menu. The
-original **Overview of Florida Law** catalog and review-depth selections remain
-available with their existing question IDs and browser progress.
+**Lists** offers 13 focused checklists from five subjects in **Overview of
+Florida Law**. The 56 items come directly from scored columns in **Drills**.
+Each checklist uses the same answers, accepted wording, explanations and
+source references as the corresponding Drill.
 
-Each pilot drill asks for one bounded legal list. Enter one member at a time in
-any order using the persistent **List answer** input. Empty numbered slots have
-no element-specific clues. Answers appear in each list's study order; that
-display order is not a required submission order. The six-item arrest-warrant
-course checklist uses **SCANND**: Signature, County, Amount of bail, Name,
-Nature of the offense, Date. Class-action prerequisites use **CANT**: Commonality,
-Adequacy of representation, Numerosity, Typicality. **Show Mnemonic** displays
-each list's initials.
-Duplicate answers do not add credit. Reveal marks missing entries, and
-missed-answer practice preserves the full-drill best score. Counts measure
-recalled entries in a run, not mastery.
+## How to practice
+
+- **Drills** checks the answer you enter against the selected blank. A Drill
+  can include extra columns, such as hearing procedure alongside the four
+  first-appearance advice groups.
+- **Lists** hides individual prompts. Type one item at a time in any order.
+  Each answer earns credit once. The app places correct answers in study order.
+  **Show Mnemonic** gives the initials for the six-item warrant checklist
+  (SCANND) and the class prerequisites (CANT).
+- Both formats show checklist explanations after completion or reveal. Use
+  **Practice missed answers** to work on omissions without changing the best
+  full-attempt score.
+- Selecting **Lists** from a matching Drill opens its checklist. For other
+  Drills the app opens the first checklist in the same subject if available,
+  or the first checklist in the menu. All 13 are available at any review depth.
+  Selecting **Drills** from a List opens its full question and increases review
+  depth only when necessary.
 
 ## Coverage
 
-| Subject | List |
-| --- | --- |
-| Criminal Procedure | Arrest-warrant contents: six course-checklist items |
-| Criminal Procedure | Arrest-warrant form: seven current-rule groups |
-| Criminal Procedure | Four first-appearance advice groups |
-| Civil Procedure | Three parts of a claim for relief |
-| Civil Procedure | Four class-representation prerequisites |
-| Civil Procedure | Four initial disclosure categories |
-| Civil Procedure | Four defenses subject to early waiver |
-| Business Entities | Five required articles-of-incorporation groups |
-| Business Entities | Two corporate-distribution solvency tests |
-| UCC 3 | Negotiable-instrument requirements |
-| UCC 3 | Five transfer warranties |
-| UCC 9 | Three cumulative attachment requirements |
-| UCC 9 | Three general financing-statement contents |
+The depth column gives the first level at which the Drill appears. In the
+archive build, use the Class menu to switch between **Overview of Florida
+Law** and **Overview | Lists**.
 
-## Strict selection policy
+| Subject | List | Drill | Depth |
+| --- | --- | --- | --- |
+| Florida Criminal Procedure | Arrest Warrant: Six Course Contents | Arrest Warrant Course Checklist | Comprehensive |
+| Florida Criminal Procedure | Arrest Warrant: Seven Rule Requirements | Arrest Warrant Rule Requirements | Comprehensive |
+| Florida Criminal Procedure | First Appearance: Four Advice Groups | First Appearance | Core |
+| Florida Civil Procedure | Claims for Relief: Three Required Parts | Pleadings and Claims for Relief | Core |
+| Florida Civil Procedure | Pre-Answer Defenses: Four Subject to Early Waiver | Pre-Answer Motions and Waiver | Core |
+| Florida Civil Procedure | Class Actions: Four Prerequisites | Class Actions | Comprehensive |
+| Florida Civil Procedure | Initial Disclosures: Four Categories | Initial Discovery Disclosures | Standard |
+| Corporations | Articles of Incorporation: Five Required Groups | Corporations: Articles and Incorporation | Core |
+| Corporations | Corporate Distributions: Two Solvency Tests | Corporations: Dividends and Solvency | Core |
+| UCC 3 | Negotiable Instrument: Six Requirements | Is the Note Cash? (Valid Negotiable Instrument) | Core |
+| UCC 3 | Transfer Warranties: Five Promises | Commercial Paper: Transfer Warranties | Standard |
+| UCC 9: Secured Transactions | Attachment: Three Requirement Groups | UCC 9: Attachment | Core |
+| UCC 9: Secured Transactions | Financing Statement: Three General Contents | UCC 9: Financing Statement Contents | Core |
 
-The limit is a ceiling, not a target. All selectable drills count toward it,
-including the two warrant versions. The October 24 pass adds only three lists
-and leaves two places unused. There is no secondary uncapped list bank.
+## Sources and scope
 
-A new list must be a bounded checklist from the course, help recall a
-foundational rule or process, add material coverage rather than duplicate a
-current exercise, and preserve the rule's qualifications and alternatives.
-Shortness alone does not justify a list. Broad topic summaries, isolated facts,
-alternate quiz formats, and narrow procedural details do not automatically
-become new drills. These are editorial selections, not a professor-approved
-statement of exam necessity or frequency.
-
-The three additions earn their places as follows:
-
-- **First appearance advice:** a four-group checklist of what the judge tells
-  the defendant. It adds a different procedural task from warrant contents.
-- **Financing-statement contents:** three general statutory contents. It covers
-  the public-filing document, distinct from attachment requirements, and keeps
-  authorization and filing-office questions outside the contents list.
-- **Distribution solvency:** two cumulative financial tests. It adds a compact
-  substantive business-entities rule alongside the formation-document list.
-
-The pass defers further warrant variants, broad perfection-method surveys,
-longer holder-in-due-course condition inventories, and six partnership
-profit-sharing exceptions. The general course remains available for broader
-study. At 15, further additions require replacing a less useful list or an explicit
-change to this limit; lists are never silently truncated. A catalog test enforces the
-ceiling.
-
-## Sources and content decisions
-
-Lists are curated rather than extracted mechanically from the old grids. A
-column can mix requirements, timing, exceptions, or general concepts, and its
-number of blanks does not necessarily equal a legal list's number of members.
+The checklists follow the course material and cited authorities. Each one
+covers a defined set of items. The selection makes no prediction about exam
+frequency.
 
 - The six-item warrant checklist comes from the user's course material,
   **FL.Flowers.CriminalProcedure**, under “Form.” It is explicitly labeled as a
@@ -107,16 +86,24 @@ and course-source references retain qualifications and alternatives. Reviewed
 short labels are accepted for recall; these do not test word-for-word recitation
 of every qualification. Explanations appear only after reveal or completion.
 
-## Implementation and preservation
+## Maintenance and progress
 
-`src/overviewLists.js` groups the curated curriculum modules into five
-subjects. New `fl-lists-*` question and answer IDs isolate list scores and saved
-runs from original drills. The class uses all pilot lists independently of the
-original Overview depth setting. The controls display the current count and
-15-list ceiling.
+Edit the source Drill once. Mark a complete, independently recallable column
+with `list` metadata (stable ID, title and prompt) and give each scored item
+a distinct `listId`. Keep the shared qualifications in `column.explanation`
+and individual notes in `answer.explanation`. Keep unrelated items in another
+column. The optional `list.order` selects a different presentation order using
+the List answer IDs. The optional `list.progressAnswerOrder` preserves an
+earlier storage order when the mnemonic changes.
 
-Questions retain the `sporcle-grid` answer shape and opt into the dedicated
-presentation using `recallMode: "list"`. The presentation reuses the existing
-matcher, normalization, progress storage, reveal, and missed-practice scoring.
-Future procedural-sequence drills will require an explicit order-sensitive
-mode; this pilot contains unordered sets only.
+[The Lists view](../src/overviewLists.js) reads those columns from Overview.
+Its course-shaped export keeps archive navigation, backups and resume compatible.
+The [catalog tests](../src/overviewLists.test.js) check the 13 links, matching
+answers and qualifications, distinct IDs and unambiguous aliases.
+
+Each format has its own scores, missed items and unfinished attempts. The
+migration preserves the original List IDs and answer revisions. Under the
+existing progress rules, a Drill with changed recall targets starts fresh.
+The affected Drills cover negotiability, permitted terms, transfer warranties,
+attachment, perfection, claims for relief, initial disclosures, first
+appearance, incorporation and distributions.

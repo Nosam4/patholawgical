@@ -10,18 +10,23 @@ Each cell gives **drills / answer blanks**, including overlap among drills. Coun
 
 | Subject | Core | Standard | Comprehensive |
 | --- | ---: | ---: | ---: |
-| UCC 3 | 7 / 51 | 10 / 68 | 10 / 68 |
-| UCC 9: Secured Transactions | 7 / 37 | 7 / 37 | 7 / 37 |
+| UCC 3 | 7 / 53 | 10 / 70 | 10 / 70 |
+| UCC 9: Secured Transactions | 15 / 87 | 36 / 231 | 46 / 299 |
 | Florida Civil Procedure | 11 / 96 | 21 / 177 | 26 / 213 |
 | Florida Civil Procedure: Timelines | 2 / 31 | 7 / 86 | 34 / 283 |
-| Florida Criminal Procedure | 18 / 134 | 26 / 189 | 33 / 237 |
-| Business Entities | 19 / 136 | 41 / 291 | 50 / 360 |
+| Florida Criminal Procedure | 18 / 134 | 26 / 189 | 35 / 250 |
+| Partnerships | 5 / 40 | 10 / 78 | 14 / 110 |
+| Corporations | 14 / 95 | 31 / 212 | 36 / 249 |
 | Florida Trusts | 11 / 61 | 21 / 112 | 24 / 124 |
 | Florida Wills | 13 / 74 | 25 / 140 | 28 / 158 |
 | Florida Evidence Distinctions | 15 / 87 | 28 / 162 | 33 / 189 |
-| **Total** | **103 / 707** | **186 / 1262** | **245 / 1669** |
+| **Total** | **111 / 758** | **215 / 1457** | **286 / 1945** |
 
-Core reduces the current blank count by about 58%. Most of that reduction comes from deferring detailed procedure and repeated timeline formats, rather than cutting qualifications out of existing rules.
+The [13 Lists](overview-lists-pilot.md) reuse 56 of these blanks. Switching
+from Lists to a Drill outside the selected depth raises the depth just enough
+to show it.
+
+Core reduces the current blank count by about 61%. It defers specialized rules, detailed procedure and repeated timeline formats. Each selected question keeps all its qualifications.
 
 ## Selection rationale
 
@@ -33,7 +38,13 @@ Standard adds the liability sequence, indorser liability, and transfer warrantie
 
 ### UCC 9: Secured Transactions
 
-All seven existing drills remain in Core: analysis order, collateral types, attachment, perfection, PMSIs, priority, and default remedies. This is already a compact 37-blank sequence. Removing a link would make later drills harder to interpret; for example, the priority hierarchy refers to PMSIs. Standard and Comprehensive therefore show the same UCC 9 selection. Levels need not have different counts within every subject.
+Core keeps the eight original drills and adds party roles, payment rights,
+attachment timing, tracing, buyer protections and distribution of sale proceeds.
+Standard adds filing and control, changes to collateral, creditor disputes,
+leases, consignments, enforcement and redemption. Comprehensive adds possession
+duties, accessions, commingling, filing problems, interstate changes, future
+advances, negotiable collateral, fixtures, an inventory dispute and enforcement
+violations. See [handout coverage and Florida distinctions](secured-transactions-curriculum.md).
 
 ### Florida Civil Procedure
 
@@ -57,28 +68,31 @@ Core covers courts and appearance processes, counsel, first appearance, probable
 
 Standard adds the pretrial-release framework, speedy-trial extensions, discovery and trial depositions, jury waivers and alternates, witnesses and jury views, instructions and deliberation materials, presentence investigation, and arrest of judgment.
 
-Comprehensive adds warrant foundations, charging sufficiency, suppression and venue, joinder and severance, reciprocal discovery, sentence correction and postconviction relief, judicial disqualification, and contempt. These include selected Flowers supplements beyond the slide notes; they do not exhaust every topic in that handout. See [sources and rule clarifications](florida-criminal-procedure-curriculum.md).
+Comprehensive adds warrant foundations, both arrest-warrant checklists, charging sufficiency, suppression and venue, joinder and severance, reciprocal discovery, sentence correction and postconviction relief, judicial disqualification, and contempt. These include selected Flowers supplements beyond the slide notes. See [sources and rule clarifications](florida-criminal-procedure-curriculum.md).
 
-### Business Entities
+### Partnerships
+
+Core covers general partnership formation, management, economics, duties,
+authority and liability, along with the distinctions among LLPs, LPs and LLLPs.
+Standard adds profit-sharing exceptions, property, transfers, dissociation,
+dissolution and LP contribution and distribution limits. Comprehensive adds
+authority filings, LP operation, derivative procedure, conversions and mergers.
+
+### Corporations
 
 Core covers corporate identity, incorporation and governing documents, promoters,
 share financing and voting rights, distributions, shareholder claims, board
-structure and director duties; general partnership formation, internal economics,
-duties and authority; the LLP/LP/LLLP distinction; and LLC formation, voting,
-agency and liability. Each major entity family is available in the default path.
+structure and director duties. The Geis Corporations handout also covers LLCs.
+Core includes LLC formation, voting, agency and liability.
 
 Standard adds corporate powers, annual reports, veil piercing, meeting numbers,
-inspection, board action, conflicts, fundamental changes and dissolution;
-share-transfer restrictions, voting arrangements, management agreements, and officers;
-partnership profit-sharing exceptions, property, transfers, dissociation and
-dissolution, plus LP contribution and distribution limits; and LLC economics,
-fiduciary limits and exit rules.
+inspection, board action, conflicts, fundamental changes, dissolution,
+share-transfer restrictions, voting arrangements, management agreements and
+officers. It also covers LLC economics, fiduciary limits and exit rules.
 
 Comprehensive adds derivative-demand procedure, indemnification, federal securities
-claims, special corporation forms, partnership authority filings, LP operation,
-LP derivative procedure and conversion/merger, and LLC transfers and member
-actions. These are selected coverage choices from the supplied unit, not a claim
-to reproduce every topic in the handouts. See [sources and corrections](florida-business-entities-curriculum.md).
+claims, special corporation forms, LLC transfers and member actions.
+See [sources and corrections for both subjects](florida-business-entities-curriculum.md).
 
 ### Florida Trusts and Florida Wills
 
@@ -99,6 +113,6 @@ Course material panel. See [coverage and corrections](florida-evidence-distincti
 
 ## Maintenance
 
-`src/overviewReview.js` defines the minimum levels and imports explicit classifications from the Business Entities, Trusts, Wills, and Evidence Distinctions modules. Every current Overview drill ID is classified. New IDs fall back to Comprehensive at runtime so they remain accessible without silently expanding Core. The catalog-coverage test fails until each new drill receives an explicit classification. Filtering another course returns its original subjects unchanged.
+`src/overviewReview.js` defines the minimum levels and imports explicit classifications for Secured Transactions, Partnerships, Corporations, Trusts, Wills, and Evidence Distinctions. Every current Overview drill ID is classified. New IDs fall back to Comprehensive at runtime so they remain accessible without silently expanding Core. The catalog-coverage test fails until each new drill receives an explicit classification. Filtering another course returns its original subjects unchanged.
 
 The review selector does not introduce time-limited sessions, adaptive selection, difficulty settings, or progress migrations. New curriculum drills receive separate persistent IDs.

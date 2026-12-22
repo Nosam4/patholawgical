@@ -45,13 +45,17 @@ Source discrepancies are explained beside the relevant drills. In particular:
   to the rule's exceptions. The source's at-or-before-arraignment deadline is
   not the current recall target.
 
-The 33 drills contain 237 recall blanks. The review levels select whole drills:
+The 35 drills contain 250 recall blanks. Comprehensive includes the six-item
+Flowers arrest-warrant checklist and a separate seven-group Rule 3.121(a)
+exercise alongside Warrant Foundations. First Appearance covers both the
+hearing and the four advice groups. All three checklists also support
+[List recall](overview-lists-pilot.md).
 
 | Review depth | Drills | Blanks |
 | --- | ---: | ---: |
 | Core | 18 | 134 |
 | Standard | 26 | 189 |
-| Comprehensive | 33 | 237 |
+| Comprehensive | 35 | 250 |
 
 Core introduces the main procedural path; Standard adds broader pretrial and
 trial practice; Comprehensive includes the full bank of selected slide and

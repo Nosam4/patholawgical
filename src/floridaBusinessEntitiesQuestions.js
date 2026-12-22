@@ -1,5 +1,5 @@
 import {
-  floridaBusinessEntitiesUnincorporatedQuestions,
+  floridaLlcQuestions,
   floridaBusinessEntitiesUnincorporatedLevels,
 } from "./floridaBusinessEntitiesUnincorporated.js";
 
@@ -21,7 +21,7 @@ function column(id, title, rows) {
   };
 }
 
-function drill(id, title, pages, prompt, columns, section, references, clarification) {
+function drill(id, title, pages, prompt, columns, section, references, clarification, checklistSource = {}) {
   const [slides, outline, geis] = pages;
   return {
     id: `fl-be-${id}`,
@@ -31,12 +31,15 @@ function drill(id, title, pages, prompt, columns, section, references, clarifica
     answerMatching: "active",
     title: `Corporations: ${title}`,
     prompt,
-    sourceUrl: section.startsWith("https:") ? section : statute(section),
-    sourceLabel: section.startsWith("https:") ? "Federal securities law — Rule 10b-5 and related authorities" : `Florida Statutes § ${section} and related provisions`,
+    sourceUrl: checklistSource.sourceUrl ?? (section.startsWith("https:") ? section : statute(section)),
+    sourceLabel: checklistSource.sourceLabel ?? (section.startsWith("https:")
+      ? "Federal securities law — Rule 10b-5 and related authorities"
+      : `Florida Statutes § ${section} and related provisions`),
     courseSources: [
       ...(slides ? [`01 Blank Corporations FL Presentation.pdf — PDF pp. ${slides}.`] : []),
       ...(outline ? [`01 Blank Corporations FL Outline.pdf — PDF pp. ${outline}.`] : []),
       ...(geis ? [`FL.Geis.Corporations.pdf — PDF pp. ${geis}.`] : []),
+      ...(checklistSource.courseSources ?? []),
       section.startsWith("https:")
         ? `Official reference: ${references}. Checked October 16, 2026.`
         : `Official reference: Florida Statutes ${references}. Verified against the 2026 compilation.`,
@@ -71,16 +74,75 @@ const corporations = [
         ["number", "Minimum number of incorporators", "One", "1"],
         ["start", "Absent a specified effective date, corporate existence begins upon this event", "Filing", "filing the articles", "articles filed"],
       ]),
-      column("articles", "Required Article Contents", [
-        ["name", "What identifying name must the articles state?", "Name of the corporation", "name", "corporate name", "corporation name"],
-        ["shares", "What share-issuance limit must the articles state?", "Number of authorized shares", "authorized", "authorized shares", "number of shares authorized to issue"],
-        ["registered-office", "What address must the articles give for the corporation's service-of-process office?", "Address of registered office", "registered office address", "street address of registered office", "address of registered agent", "registered agent address", "address of registered agent and or office"],
-        ["agent", "Who must be named as the corporation's service-of-process representative?", "Name of registered agent", "registered agent", "registered agent name"],
-        ["incorporators", "Whose names and addresses must the articles include as the people forming the corporation?", "Names and addresses of incorporators", "incorporators names and addresses", "name and address of each incorporator"],
-        ["office", "What address must the articles give for the corporation's main business location?", "Address of principal place of business", "principal", "principal office", "principal office address", "address of principal office", "principal place of business address"],
-      ]),
+      {
+        id: "articles",
+        title: "Required Article Contents",
+        list: {
+          id: "fl-lists-articles-contents",
+          title: "Articles of Incorporation: Five Required Groups",
+          prompt: "Recall the five required content groups for a Florida business corporation's articles under section 607.0202(1).",
+        },
+        explanation: "The five entries follow the statutory groups in section 607.0202(1)(a)–(e). The registered-office group combines the office's street address AND the agent's name AND written acceptance; each is required. The principal-office group includes the corporation's mailing address if different. Initial director names and addresses are optional under subsection (2), rather than another required group.",
+        answers: [
+          {
+            id: "fl-be-articles-name",
+            listId: "fl-lists-articles-contents-name",
+            indicator: "What identifying name must the articles state?",
+            answer: "Corporate name satisfying section 607.0401",
+            acceptedAnswers: ["corporate name", "corporation name", "name of the corporation"],
+          },
+          {
+            id: "fl-be-articles-office",
+            listId: "fl-lists-articles-contents-principal-office",
+            indicator: "Which addresses must the articles give if the corporation receives mail somewhere other than its main office?",
+            answer: "Initial principal office street address and the corporation's mailing address if different",
+            acceptedAnswers: [
+              "principal office street address and mailing address if different",
+              "principal office address and mailing address if different",
+              "principal office and mailing addresses",
+            ],
+          },
+          {
+            id: "fl-be-articles-shares",
+            listId: "fl-lists-articles-contents-shares",
+            indicator: "What share-issuance limit must the articles state?",
+            answer: "Number of shares authorized for issuance",
+            acceptedAnswers: [
+              "number of authorized shares",
+              "authorized share count",
+              "authorized shares",
+              "number of shares authorized to issue",
+            ],
+          },
+          {
+            id: "fl-be-articles-registered-office",
+            listId: "fl-lists-articles-contents-registered-office-agent",
+            indicator: "Which address, representative, and written confirmation must the articles include for service of process?",
+            answer: "Initial registered office street address, registered agent's name, and written acceptance",
+            acceptedAnswers: [
+              "registered office agent and written acceptance",
+              "registered office address agent name and acceptance",
+              "registered office address and registered agent name and written acceptance",
+            ],
+            explanation: "Keep this statutory group together: the registered agent is named at that registered office and must file written acceptance under section 607.0501(3).",
+          },
+          {
+            id: "fl-be-articles-incorporators",
+            listId: "fl-lists-articles-contents-incorporators",
+            indicator: "Whose names and addresses must the articles include as the people forming the corporation?",
+            answer: "Name and address of each incorporator",
+            acceptedAnswers: ["incorporators names and addresses", "names and addresses of incorporators", "incorporator names and addresses"],
+          },
+        ],
+      },
     ], "607.0202", "§§ 607.0201–607.0203, 607.0501",
-    "The registered office requires a street address; the principal office also requires a mailing address if different. Include the registered agent's written acceptance. Initial directors are optional article contents; a delayed effective date can alter the filing default."),
+    "The registered office requires a street address; the principal office also requires a mailing address if different. Include the registered agent's written acceptance. Initial directors are optional article contents; a delayed effective date can alter the filing default.",
+    {
+      sourceLabel: "2026 Florida Statutes § 607.0202(1); related § 607.0501(3)",
+      courseSources: [
+        "Official reference: 2026 Florida Statutes §§ 607.0202(1), 607.0401, and 607.0501(3). Verified October 23, 2026.",
+      ],
+    }),
 
   drill("governing-documents", "Articles, Bylaws, and Organization", ["8–9, 31", "2, 6–7", "5–6"],
     "Distinguish the public charter from internal operating rules.", [
@@ -214,15 +276,65 @@ const corporations = [
 
   drill("distributions", "Dividends and Solvency", ["21, 30", "4–6", "19–20, 28"],
     "Recall the board's distribution decision and both solvency limits.", [
+      {
+        id: "distribution-solvency",
+        title: "Solvency Tests",
+        list: {
+          id: "fl-lists-corporate-distribution-solvency",
+          title: "Corporate Distributions: Two Solvency Tests",
+          prompt: "Recall the two cumulative solvency tests applied after giving effect to a corporate distribution under section 607.06401(3).",
+        },
+        explanation: "Both tests must remain satisfied after giving effect to the distribution; failure of either prohibits it. The articles-of-incorporation qualification concerns the additional amount for superior preferential dissolution rights, rather than permission to ignore debts or total liabilities. This list covers subsection (3)'s solvency limits; the section's measurement and indebtedness rules still apply. Section 607.06401 does not apply to distributions in liquidation under sections 607.1401–607.14401.",
+        answers: [
+          {
+            id: "fl-be-distributions-equity",
+            listId: "fl-lists-corporate-distribution-debt-payment",
+            indicator: "Which test looks at whether the corporation can meet payment deadlines after the distribution?",
+            answer: "Ability to pay debts as they become due in the usual course of corporate activities and affairs",
+            acceptedAnswers: [
+              "equity insolvency test",
+              "equitable insolvency test",
+              "equity solvency test",
+              "cash flow test",
+              "ability to pay debts as they become due",
+              "ability to pay debts",
+              "debt payment test",
+            ],
+            explanation: "The corporation must remain able to pay its debts when due after the distribution's effect is taken into account.",
+          },
+          {
+            id: "fl-be-distributions-assets",
+            listId: "fl-lists-corporate-distribution-balance-sheet",
+            indicator: "Which test compares the corporation's assets and obligations after the distribution?",
+            answer: "Total assets cover total liabilities plus superior preferential dissolution rights, unless the articles permit otherwise as to those preferential rights",
+            acceptedAnswers: [
+              "balance sheet test",
+              "balance sheet insolvency test",
+              "balance sheet solvency test",
+              "assets cover liabilities and superior dissolution preferences",
+              "assets at least liabilities plus preferential dissolution rights",
+              "assets cover liabilities plus liquidation preferences",
+            ],
+            explanation: "Assets must be at least total liabilities plus the amount needed, if dissolved and wound up at the time of the distribution, to satisfy shareholders with dissolution preferences superior to those receiving it. The articles may permit otherwise concerning that preferential-rights amount.",
+          },
+        ],
+      },
       column("distributions", "Paying Shareholders", [
         ["declare", "Body ordinarily authorizing dividends", "Board of directors", "board", "directors"],
-        ["equity", "The corporation must remain able to pay debts as they become ____", "Due", "due in the usual course of business"],
-        ["assets", "Assets must at least cover liabilities plus superior dissolution ____ (unless the articles permit otherwise)", "Preferences", "preferential rights", "liquidation preferences"],
-        ["both", "Must a distribution satisfy both the debt-payment and balance-sheet limits?", "Yes"],
+        ["both", "Must a distribution satisfy both solvency tests?", "Yes"],
         ["liability", "A director's liability for an unlawful distribution additionally requires violation of the statutory standard of ____", "Conduct", "standard of conduct"],
       ]),
     ], "607.06401", "§§ 607.06401, 607.0830, 607.0834",
-    "A director is not automatically liable merely for voting for a distribution later found improper. Section 607.0834 ties liability to a violation of the applicable conduct standard and limits recovery to the unlawful excess."),
+    "A director is not automatically liable merely for voting for a distribution later found improper. Section 607.0834 ties liability to a violation of the applicable conduct standard and limits recovery to the unlawful excess.",
+    {
+      sourceUrl: "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699/0607/Sections/0607.06401.html",
+      sourceLabel: "2026 Florida Statutes § 607.06401(3)(a)–(b)",
+      courseSources: [
+        "Speechify/FL.Geis.Corporations.Speechify.txt — Distributions, lines 395–409.",
+        "Official reference: 2026 Florida Statutes § 607.06401(3), with measurement and scope provisions in subsections (6), (8), and (9). Verified October 24, 2026.",
+        "Florida Senate text of section 607.06401 — https://www.flsenate.gov/Laws/Statutes/2026/607.06401",
+      ],
+    }),
 
   drill("inspection", "Shareholder Inspection", ["22–23", "5", "20–21"],
     "Separate basic corporate records from records requiring a purpose-based showing.", [
@@ -461,9 +573,12 @@ const corporations = [
     "Bylaws or the board define officer duties and assign minute-keeping and record-authentication responsibilities. The appointing officer or another authorized officer may also remove officers under § 607.0842. Removal can be effective while leaving a separate breach-of-contract claim."),
 ];
 
-export const floridaBusinessEntitiesQuestions = [
+export { floridaPartnershipsQuestions } from "./floridaBusinessEntitiesUnincorporated.js";
+
+// Geis covers LLCs in the Corporations handout, pages 42–47.
+export const floridaCorporationsQuestions = [
   ...corporations,
-  ...floridaBusinessEntitiesUnincorporatedQuestions,
+  ...floridaLlcQuestions,
 ];
 
 export const floridaBusinessEntitiesLevels = Object.freeze({

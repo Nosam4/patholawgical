@@ -637,8 +637,19 @@ button:focus-visible, select:focus-visible, a:focus-visible {
   display: flex;
 }
 
-.stacked-answers .answer-slot {
+.stacked-answers .answer-slot,
+.checklist-column .answer-slot {
   flex-direction: column;
+}
+
+.checklist-column .answer-value {
+  overflow-wrap: anywhere;
+}
+
+.checklist-column .column-explanation {
+  border-top: 1px solid #c2cbd3;
+  background: #f8fafb;
+  padding: 12px;
 }
 
 .answer-value,

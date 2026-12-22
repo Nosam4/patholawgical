@@ -4,7 +4,10 @@ import { getQuestionAnswers, isAnswerMatch, normalizeAnswer } from "../src/quizL
 import { OVERVIEW_COURSE_ID, getOverviewSubjects } from "../src/overviewReview.js";
 
 const overview = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID);
-const subjectIds = ["florida-trusts", "florida-wills", "florida-evidence-distinctions"];
+const subjectIds = [
+  "florida-trusts", "florida-wills", "florida-evidence-distinctions", "ucc-9-secured-transactions",
+  "florida-partnerships", "florida-corporations",
+];
 
 async function openSubject(page, subjectId, level = "core") {
   await page.goto("./");

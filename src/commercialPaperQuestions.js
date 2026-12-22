@@ -11,29 +11,41 @@ const permittedTermsQuestion = {
   id: "ucc-3-no-unauthorized-undertakings",
   type: "sporcle-grid",
   title: "No Unauthorized Undertakings: What Is Permitted?",
-  prompt: "Fill the five provisions an instrument may contain without losing negotiability. The first three are authorized undertakings; the last two are separately permitted terms.",
-  sourceUrl:
-    "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699/0673/Sections/0673.1041.html",
-  sourceLabel: "Florida Statutes §§ 673.1041, 673.1081, and 673.1121",
+  prompt: "Recall the five exceptions to the rule against additional undertakings or instructions, then give two other terms compatible with negotiability.",
+  sourceUrl: "https://www.flsenate.gov/Laws/Statutes/2026/673.1041",
+  sourceLabel: "Fla. Stat. § 673.1041(1)(c) — 2026",
+  courseSources: [
+    "Acceleration and definite time — Fla. Stat. § 673.1081(2), https://www.flsenate.gov/Laws/Statutes/2026/673.1081",
+    "Interest — Fla. Stat. § 673.1121, https://www.flsenate.gov/Laws/Statutes/2026/673.1121",
+  ],
   columns: [
     {
       id: "authorized-undertakings",
-      title: "Authorized Undertakings",
+      title: "Exceptions Under § 673.1041(1)(c)",
       answers: [
         answer("ucc3-permitted-collateral", "Give, maintain, or protect collateral", [
           "to give maintain or protect collateral",
           "undertaking to give maintain or protect collateral",
           "maintain or protect collateral",
         ], "1"),
-        answer("ucc3-permitted-confess-judgment", "Authorization to confess judgment", [
+        answer("ucc3-permitted-confess-judgment", "Authorize the holder to confess judgment or realize on or dispose of collateral", [
+          "authorization to confess judgment",
           "authorize confession of judgment",
           "authorization or power to confess judgment",
           "confess judgment or realize on or dispose of collateral",
         ], "2"),
-        answer("ucc3-permitted-waiver", "Waiver of the benefit of law", [
+        answer("ucc3-permitted-waiver", "Waive a legal protection for an obligor", [
+          "waiver of the benefit of law",
           "waiver of benefit of law",
           "waive the benefit of law",
+          "waiver of obligor protections",
         ], "3"),
+        answer("ucc3-permitted-governing-law", "Specify the governing law", [
+          "governing law", "governing law clause", "choice of law", "choice of law clause",
+        ], "4"),
+        answer("ucc3-permitted-forum", "Agree to resolve disputes in a specified forum", [
+          "forum selection", "forum selection clause", "choice of forum", "specified forum",
+        ], "5"),
       ],
     },
     {
@@ -43,11 +55,11 @@ const permittedTermsQuestion = {
         answer("ucc3-permitted-acceleration", "Acceleration clause", [
           "right of acceleration",
           "acceleration",
-        ], "4"),
+        ], "6"),
         answer("ucc3-permitted-interest", "Interest", [
           "with or without interest",
           "interest provision",
-        ], "5"),
+        ], "7"),
       ],
     },
   ],
@@ -400,32 +412,81 @@ const transferWarrantiesQuestion = {
   type: "sporcle-grid",
   title: "Commercial Paper: Transfer Warranties",
   prompt: "Fill the five warranties made by a person who transfers an instrument for consideration.",
+  sourceUrl: "https://www.flsenate.gov/Laws/Statutes/2026/673.4161",
+  sourceLabel: "Fla. Stat. § 673.4161(1)(a)–(e) — 2026",
+  courseSources: [
+    "Overview Commercial Paper Outline.docx — Transfer Warranty Liability (five-item checklist).",
+    "Current-rule refinements: authentic AND authorized signatures; claims in recoupment; insolvency proceedings concern the maker or acceptor, or the drawer of an unaccepted draft.",
+  ],
   columns: [
     {
       id: "transfer-warranties",
       title: "Transfer Warranties",
+      list: {
+        id: "fl-lists-transfer-warranties",
+        title: "Transfer Warranties: Five Promises",
+        prompt: "Recall all five Florida Article 3 transfer warranties made when an instrument is transferred for consideration, in any order.",
+      },
+      explanation: "All five warranties run to the transferee; an indorsement extends them to subsequent transferees. The last warranty concerns knowledge of commenced insolvency proceedings, not a promise of solvency. The signatures warranty requires both authenticity and authorization.",
       answers: [
-        answer("ucc3-warranty-entitled", "Transferor is entitled to enforce the instrument", [
-          "entitled to enforce",
-          "I am entitled to enforce",
-        ], "1"),
-        answer("ucc3-warranty-signatures", "All signatures are genuine", [
-          "signatures are genuine",
-          "genuine signatures",
-        ], "2"),
-        answer("ucc3-warranty-alteration", "No material alteration", [
-          "no material alterations",
-          "instrument has not been altered",
-        ], "3"),
-        answer("ucc3-warranty-defenses", "No defense is good against the transferor", [
-          "no good defenses against transferor",
-          "no one before transferor has defenses",
-          "no defenses",
-        ], "4"),
-        answer("ucc3-warranty-insolvency", "No knowledge of insolvency proceedings", [
-          "no knowledge of insolvency",
-          "no insolvency knowledge",
-        ], "5"),
+        {
+          id: "ucc3-warranty-entitled",
+          listId: "fl-lists-transfer-entitled-enforce",
+          indicator: "1",
+          answer: "Transferor is entitled to enforce the instrument",
+          acceptedAnswers: [
+            "entitled to enforce", "right to enforce", "transferor entitled to enforce",
+            "person entitled to enforce", "i am entitled to enforce",
+          ],
+        },
+        {
+          id: "ucc3-warranty-signatures",
+          listId: "fl-lists-transfer-signatures",
+          indicator: "2",
+          answer: "All signatures are authentic and authorized",
+          acceptedAnswers: [
+            "authentic and authorized signatures",
+            "signatures authentic and authorized", "genuine and authorized signatures",
+            "signatures are genuine and authorized", "valid signatures",
+            "signature authenticity and authorization", "All signatures are genuine",
+            "signatures are genuine", "genuine signatures",
+          ],
+        },
+        {
+          id: "ucc3-warranty-alteration",
+          listId: "fl-lists-transfer-no-alteration",
+          indicator: "3",
+          answer: "The instrument has not been altered",
+          acceptedAnswers: [
+            "no alteration", "no alterations", "not altered", "unaltered instrument",
+            "no material alteration", "no material alterations",
+            "instrument has not been altered",
+          ],
+        },
+        {
+          id: "ucc3-warranty-defenses",
+          listId: "fl-lists-transfer-no-defenses-recoupment",
+          indicator: "4",
+          answer: "No party has a defense or recoupment claim assertable against the transferor",
+          acceptedAnswers: [
+            "no defenses or claims in recoupment", "no defenses or recoupment claims",
+            "no defense or recoupment against transferor",
+            "no defenses against the transferor",
+            "no defense is good against the transferor",
+            "no good defenses against transferor", "no defenses",
+          ],
+        },
+        {
+          id: "ucc3-warranty-insolvency",
+          listId: "fl-lists-transfer-no-known-insolvency",
+          indicator: "5",
+          answer: "No knowledge of insolvency proceedings against maker or acceptor, or drawer of an unaccepted draft",
+          acceptedAnswers: [
+            "no knowledge of insolvency proceedings", "no known insolvency proceedings",
+            "no knowledge of bankruptcy proceedings", "no insolvency knowledge",
+            "no knowledge of insolvency",
+          ],
+        },
       ],
     },
   ],

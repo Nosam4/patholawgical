@@ -399,11 +399,11 @@ test("Overview of Florida Law includes the UCC 3 negotiable-note checklist", () 
     answers.map((item) => item.answer),
     [
       "Unconditional",
-      "Signed promise or order to pay",
-      "Fixed amount of money (with or without interest)",
-      "Payable to order or bearer",
+      "Written promise or order to pay, signed by its maker or drawer",
+      "A fixed amount of money, with or without stated interest or charges",
+      "Payable to order or bearer when issued or first held",
       "Payable on demand or at a definite time",
-      "No unauthorized undertaking or instruction by the party ordering payment",
+      "No additional undertaking or instruction except those authorized by statute",
     ],
   );
 
@@ -435,21 +435,24 @@ test("Overview of Florida Law includes nine additional commercial-paper drills",
 
   assert.deepEqual(
     ucc3.questions.slice(1).map(getQuestionAnswerCount),
-    [5, 5, 7, 6, 9, 13, 8, 4, 5],
+    [7, 5, 7, 6, 9, 13, 8, 4, 5],
   );
 });
 
-test("the permitted-terms drill distinguishes authorized undertakings from other terms", () => {
+test("the five section 673.1041 exceptions stay separate from acceleration and interest", () => {
   const question = findFloridaLawQuestion("ucc-3-no-unauthorized-undertakings");
 
   assert.deepEqual(
     question.columns.map((column) => column.title),
-    ["Authorized Undertakings", "Other Permitted Terms"],
+    ["Exceptions Under § 673.1041(1)(c)", "Other Permitted Terms"],
   );
   assert.deepEqual(
     question.columns.map((column) => column.answers.length),
-    [3, 2],
+    [5, 2],
   );
+  const exceptions = question.columns[0].answers;
+  assert.equal(findMatchingAnswer(exceptions, new Set(), "choice of law")?.id, "ucc3-permitted-governing-law");
+  assert.equal(findMatchingAnswer(exceptions, new Set(), "forum selection")?.id, "ucc3-permitted-forum");
 });
 
 test("commercial-paper drills accept common outline shorthand", () => {
@@ -471,26 +474,55 @@ test("commercial-paper drills accept common outline shorthand", () => {
 
   assert.equal(shelterMatch.id, "ucc3-hdc-shelter-rule");
   assert.equal(signaturesMatch.id, "ucc3-warranty-signatures");
+  assert.equal(signaturesMatch.answer, "All signatures are authentic and authorized");
+  assert.match(warrantyAnswers[3].answer, /recoupment/);
+  assert.match(warrantyAnswers[4].answer, /drawer of an unaccepted draft/);
 });
 
-test("Overview of Florida Law includes seven secured-transactions drills", () => {
+test("Overview keeps the original secured-transactions drills in order alongside the Bruce material", () => {
   const securedTransactions = findFloridaLawSubject("ucc-9-secured-transactions");
+  const originalIds = [
+    "ucc-9-analysis-order",
+    "ucc-9-collateral-types",
+    "ucc-9-attachment-requirements",
+    "ucc-9-methods-of-perfection",
+    "ucc-9-financing-statement-contents",
+    "ucc-9-pmsi-creation-and-perfection",
+    "ucc-9-priority-hierarchy",
+    "ucc-9-default-remedies",
+  ];
+  const originals = securedTransactions.questions.filter(({ id }) => originalIds.includes(id));
+  assert.deepEqual(originals.map(({ id }) => id), originalIds);
+  assert.deepEqual(originals.map(getQuestionAnswerCount), [5, 6, 4, 8, 3, 5, 5, 5]);
+  assert.ok(originals.every((question) => question.reviewLevel === "core"));
+});
 
+test("attachment keeps the AVR grid order, statutory list order and separate future collateral question", () => {
+  const [requirements, future] = findFloridaLawQuestion("ucc-9-attachment-requirements").columns;
+  const [agreement, value, rights] = requirements.answers;
+  assert.equal(requirements.mnemonic, "AVR");
+  assert.match(agreement.answer, /possession, delivery, control, or chattel-paper/);
+  assert.match(rights.answer, /power to transfer/);
+  assert.deepEqual(requirements.list.order, [value.listId, rights.listId, agreement.listId]);
+  assert.equal(future.list, undefined);
+  assert.equal(future.answers[0].id, "ucc9-after-acquired-property");
+});
+
+test("UCC-1 contents are scored separately from filing authorization and office", () => {
+  const [contents] = findFloridaLawQuestion("ucc-9-financing-statement-contents").columns;
+  const [, filing, automatic] = findFloridaLawQuestion("ucc-9-methods-of-perfection").columns;
+  const match = (column, guess) => findMatchingAnswer(column.answers, new Set(), normalizeAnswer(guess));
   assert.deepEqual(
-    securedTransactions.questions.map((question) => question.id),
-    [
-      "ucc-9-analysis-order",
-      "ucc-9-collateral-types",
-      "ucc-9-attachment-requirements",
-      "ucc-9-methods-of-perfection",
-      "ucc-9-pmsi-creation-and-perfection",
-      "ucc-9-priority-hierarchy",
-      "ucc-9-default-remedies",
-    ],
+    ["debtor name", "secured party name", "collateral indication"].map((guess) => match(contents, guess)?.id),
+    contents.answers.map((item) => item.id),
   );
-
-  const questionCounts = securedTransactions.questions.map(getQuestionAnswerCount);
-  assert.deepEqual(questionCounts, [5, 5, 4, 8, 5, 5, 5]);
+  assert.equal(match(contents, "debtor authorization"), null);
+  assert.equal(match(contents, "Florida Secured Transaction Registry"), null);
+  assert.equal(match(contents, "debtor signature"), null);
+  assert.equal(match(filing, "debtor authorization"), filing.answers[0]);
+  assert.equal(match(filing, "debtor must sign"), null);
+  assert.equal(match(automatic, "identifiable cash proceeds"), automatic.answers[0]);
+  assert.equal(match(automatic, "identifiable cash proceeds for 20 days"), null);
 });
 
 test("secured-transactions drills accept common outline shorthand", () => {

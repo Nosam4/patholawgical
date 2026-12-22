@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courseCatalog } from "./courseData.js";
 import { floridaCriminalProcedureQuestions as questions } from "./floridaCriminalProcedureQuestions.js";
-import { getQuestionAnswers, isAnswerMatch, normalizeAnswer } from "./quizLogic.js";
+import { getColumnMnemonicClues, getQuestionAnswers, isAnswerMatch, normalizeAnswer } from "./quizLogic.js";
 import { OVERVIEW_COURSE_ID, getOverviewSubjects } from "./overviewReview.js";
 
 const overview = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID);
@@ -23,7 +23,41 @@ test("Florida Criminal Procedure is integrated and available at every review dep
   assert.ok(levels[0].length < levels[1].length);
   assert.ok(levels[1].length < levels[2].length);
   assert.deepEqual(levels[2], questions);
-  assert.equal(questions.length, 33);
+  assert.equal(questions.length, 35);
+  assert.equal(questions.flatMap(getQuestionAnswers).length, 250);
+});
+
+test("the two arrest-warrant grids distinguish the course checklist from the rule groups", () => {
+  const foundations = questions.findIndex((question) => question.id === "fl-crimpro-warrants");
+  const [course, rule] = questions.slice(foundations + 1, foundations + 3);
+  assert.equal(course.id, "fl-crimpro-arrest-warrant-course-contents");
+  assert.equal(rule.id, "fl-crimpro-arrest-warrant-rule-requirements");
+  assert.deepEqual(getColumnMnemonicClues(course.columns[0]), [..."SCANND"]);
+  assert.equal(getQuestionAnswers(course).length, 6);
+  assert.equal(getQuestionAnswers(rule).length, 7);
+  assert.ok(isAnswerMatch(answer("warrant-course-date"), normalizeAnswer("date issued")));
+  assert.ok(isAnswerMatch(answer("warrant-course-county"), normalizeAnswer("county of issuance")));
+  assert.ok(isAnswerMatch(answer("warrant-rule-date-county"), normalizeAnswer("date and county")));
+  assert.ok(!isAnswerMatch(answer("warrant-rule-date-county"), normalizeAnswer("date issued")));
+  assert.match(answer("warrant-rule-judicial-signature").explanation, /affiant/);
+  assert.match(answer("warrant-rule-bail-return").answer, /return date/);
+  assert.ok(!isAnswerMatch(answer("warrant-rule-bail-return"), normalizeAnswer("bail")));
+});
+
+test("first appearance retains hearing questions and tests each advice group as a whole", () => {
+  const [hearing, advice] = questions.find((question) => question.id === "fl-crimpro-first-appearance").columns;
+  assert.equal(hearing.answers.length, 4);
+  assert.equal(hearing.list, undefined);
+  assert.equal(advice.list.id, "fl-lists-first-appearance-advice");
+  assert.equal(advice.answers.length, 4);
+  assert.match(answer("advice-charges").answer, /copy of the complaint/);
+  assert.match(answer("advice-silence").answer, /statements may be used/);
+  assert.match(answer("advice-counsel").answer, /appointed/);
+  const communication = answer("advice-communication");
+  assert.ok(isAnswerMatch(communication, normalizeAnswer("right to communicate")));
+  assert.ok(!isAnswerMatch(communication, normalizeAnswer("friends")));
+  assert.ok(!isAnswerMatch(communication, normalizeAnswer("friends or family")));
+  assert.match(advice.explanation, /prerecorded video/);
 });
 
 test("criminal procedure prompts are playable, use selected-blank matching, and identify class and official sources", () => {

@@ -1,3 +1,4 @@
+import { securedTransactionsLevels } from "./securedTransactionsQuestions.js";
 import { floridaBusinessEntitiesLevels } from "./floridaBusinessEntitiesQuestions.js";
 import { floridaTrustsLevels } from "./floridaTrustsQuestions.js";
 import { floridaWillsLevels } from "./floridaWillsQuestions.js";
@@ -44,14 +45,7 @@ export const OVERVIEW_QUESTION_LEVELS = Object.freeze({
   "ucc-3-indorser-liability": "standard",
   "ucc-3-transfer-warranties": "standard",
 
-  // UCC 9 is already a compact chain; retain its prerequisites and PMSI context.
-  "ucc-9-analysis-order": "core",
-  "ucc-9-collateral-types": "core",
-  "ucc-9-attachment-requirements": "core",
-  "ucc-9-methods-of-perfection": "core",
-  "ucc-9-pmsi-creation-and-perfection": "core",
-  "ucc-9-priority-hierarchy": "core",
-  "ucc-9-default-remedies": "core",
+  ...securedTransactionsLevels,
 
   // Florida civil procedure: Core follows starting, defending, and resolving a
   // suit; Standard expands discovery, parties, management, and later remedies.
@@ -87,6 +81,8 @@ export const OVERVIEW_QUESTION_LEVELS = Object.freeze({
   // retains the Flowers supplements and broader discovery/remedy coverage.
   "fl-crimpro-courts-and-process": "core",
   "fl-crimpro-warrants": "comprehensive",
+  "fl-crimpro-arrest-warrant-course-contents": "comprehensive",
+  "fl-crimpro-arrest-warrant-rule-requirements": "comprehensive",
   "fl-crimpro-counsel": "core",
   "fl-crimpro-first-appearance": "core",
   "fl-crimpro-pretrial-release": "standard",

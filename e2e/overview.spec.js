@@ -50,7 +50,7 @@ test("Overview defaults to Core and exposes three cumulative review depths", asy
     }
     counts[level] = questionIds[level].length;
   }
-  expect(counts).toEqual({ core: 103, standard: 186, comprehensive: 245 });
+  expect(counts).toEqual({ core: 111, standard: 215, comprehensive: 286 });
   expect(questionIds.standard).toEqual(expect.arrayContaining(questionIds.core));
   expect(questionIds.comprehensive).toEqual(expect.arrayContaining(questionIds.standard));
   expect(questionIds.comprehensive).toEqual(overview.subjects.flatMap((subject) => subject.questions.map((question) => question.id)));

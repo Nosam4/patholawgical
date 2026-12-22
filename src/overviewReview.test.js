@@ -20,7 +20,7 @@ test("every Overview drill has an explicit, valid minimum review level", () => {
   const catalogIds = allQuestions.map((question) => question.id).sort();
   assert.deepEqual(Object.keys(OVERVIEW_QUESTION_LEVELS).sort(), catalogIds);
   assert.equal(new Set(catalogIds).size, catalogIds.length);
-  assert.equal(catalogIds.length, 245);
+  assert.equal(catalogIds.length, 286);
 
   const levels = OVERVIEW_REVIEW_LEVELS.map((level) => level.id);
   assert.deepEqual(levels, ["core", "standard", "comprehensive"]);
@@ -90,6 +90,7 @@ test("Core retains the foundational context and focused Numbers to Know drill", 
     "ucc-3-holder-in-due-course",
     "ucc-3-defenses",
     "ucc-9-pmsi-creation-and-perfection",
+    "ucc-9-financing-statement-contents",
     "ucc-9-priority-hierarchy",
     "fl-civpro-numbers-to-know",
     "fl-civpro-timelines-clock-rules",
@@ -98,6 +99,8 @@ test("Core retains the foundational context and focused Numbers to Know drill", 
   }
   assert.equal(getOverviewQuestionLevel("fl-civpro-timelines-service"), "standard");
   assert.equal(getOverviewQuestionLevel("fl-civpro-class-actions"), "comprehensive");
+  assert.equal(getOverviewQuestionLevel("fl-crimpro-arrest-warrant-course-contents"), "comprehensive");
+  assert.equal(getOverviewQuestionLevel("fl-crimpro-arrest-warrant-rule-requirements"), "comprehensive");
   assert.equal(getOverviewQuestionLevel("fl-civpro-timelines-mixed"), "comprehensive");
   assert.ok(allQuestions.filter((question) => question.id.startsWith("fl-civpro-timelines-period-"))
     .every((question) => getOverviewQuestionLevel(question.id) === "comprehensive"));

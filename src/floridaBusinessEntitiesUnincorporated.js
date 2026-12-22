@@ -25,7 +25,7 @@ function drill(id, title, file, pages, sections, prompt, columns, clarification)
     clueLayout: "above",
     answerLayout: "stacked",
     answerMatching: "active",
-    title: `Florida Business Entities: ${title}`,
+    title,
     prompt,
     sourceUrl: statuteUrl(sections.split(/[;,]/)[0].trim()),
     sourceLabel: `2026 Florida Statutes — ${sections}`,
@@ -38,7 +38,7 @@ function drill(id, title, file, pages, sections, prompt, columns, clarification)
   };
 }
 
-export const floridaBusinessEntitiesUnincorporatedQuestions = [
+export const floridaPartnershipsQuestions = [
   drill("gp-formation", "General Partnership Formation", partnershipFile, "1–4", "620.8202; 620.8101; 620.8201; 620.8308",
     "Recall the elements of an accidental partnership and distinguish actual formation from purported-partner liability.", [
       column("gp-formation-elements", "Formation", [
@@ -258,7 +258,9 @@ export const floridaBusinessEntitiesUnincorporatedQuestions = [
         ["dissolve", "Absent agreement otherwise, does conversion itself dissolve the LP for winding-up purposes?", "No"],
       ]),
     ], "Apply valid partnership-agreement variations and § 620.2110's separate personal-liability consent protection. Consenting merely to a general amendment-by-less-than-all clause is insufficient. Merger approval and filings have their own provisions (§§ 620.2106–620.2108); conversion and merger are distinct from liquidation."),
+];
 
+export const floridaLlcQuestions = [
   drill("llc-formation-agreement", "LLC Formation and Operating Agreement", corporationsFile, "42–43", "605.0201; 605.0102; 605.0105; 605.0401; 605.0407",
     "Recall Florida LLC formation documents, flexible membership, and the default management choice.", [
       column("llc-formation-documents", "Documents", [

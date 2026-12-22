@@ -17,7 +17,7 @@ import {
 import { latestResumableRun, missedAnswerIds, questionRevision, savedRunFor } from "./studyProgress.js";
 import { createProgressStore, createRunId } from "./progressStore.js";
 import { OVERVIEW_COURSE_ID, OVERVIEW_REVIEW_LEVELS, getOverviewQuestionLevel, getOverviewSubjects } from "./overviewReview.js";
-import { OVERVIEW_LISTS_COURSE_ID } from "./overviewLists.js";
+import { OVERVIEW_LISTS_COURSE_ID, overviewListQuestions } from "./overviewLists.js";
 import { nextRandomQuestion } from "./randomPractice.js";
 
 const isArchive = import.meta.env.MODE === "archive";
@@ -152,6 +152,7 @@ function SporcleGrid({
   onSubmit,
   showMnemonics,
   contextIds,
+  runClosed,
 }) {
   const inputRefs = useRef(new Map());
 
@@ -178,7 +179,7 @@ function SporcleGrid({
           const showColumnMnemonic = showMnemonics && mnemonicClues.some(Boolean);
 
           return (
-            <section className="sporcle-column" key={column.id}>
+            <section className={column.list ? "sporcle-column checklist-column" : "sporcle-column"} key={column.id}>
               <h3>{column.title}</h3>
               <ol className="answer-list">
                 {column.answers.map((answer, answerIndex) => {
@@ -226,7 +227,9 @@ function SporcleGrid({
                         {showAnswer ? (
                           <>
                             <span className="answer-value">{answer.answer}</span>
-                            {answer.explanation ? <p className="answer-explanation">{answer.explanation}</p> : null}
+                            {answer.explanation && (!column.list || runClosed) ? (
+                              <p className="answer-explanation">{answer.explanation}</p>
+                            ) : null}
                           </>
                         ) : (
                           <form onSubmit={(event) => onSubmit(event, column, answer)}>
@@ -251,6 +254,9 @@ function SporcleGrid({
                   );
                 })}
               </ol>
+              {runClosed && column.explanation ? (
+                <p className="answer-explanation column-explanation">{column.explanation}</p>
+              ) : null}
             </section>
           );
         })}
@@ -314,6 +320,7 @@ export default function App() {
     [subject, questionId],
   );
   const isListRecall = question?.recallMode === "list";
+  const linkedList = isOverview ? question?.columns.find((column) => column.list)?.list : null;
   const answers = getQuestionAnswers(question);
   const targets = targetIds ?? answers.map((answer) => answer.id);
   const totalBlanks = targets.length;
@@ -373,9 +380,7 @@ export default function App() {
     }
   }
 
-  function resumeRun() {
-    if (!resumable) return;
-    const { course: nextCourse, subject: nextSubject, question: nextQuestion, run } = resumable;
+  function selectStudyQuestion(nextCourse, nextSubject, nextQuestion) {
     if (nextCourse.id === OVERVIEW_COURSE_ID &&
         !getOverviewSubjects(nextCourse, overviewReviewLevel)
           .some((item) => item.questions.some((question) => question.id === nextQuestion.id))) {
@@ -384,6 +389,12 @@ export default function App() {
     setCourseId(nextCourse.id);
     setSubjectId(nextSubject.id);
     setQuestionId(nextQuestion.id);
+  }
+
+  function resumeRun() {
+    if (!resumable) return;
+    const { course: nextCourse, subject: nextSubject, question: nextQuestion, run } = resumable;
+    selectStudyQuestion(nextCourse, nextSubject, nextQuestion);
     resetRun("Saved run resumed.", nextQuestion.id);
     activeSessionRef.current.runId = progressMap[nextQuestion.id]?.run?.id ?? null;
     setTargetIds(run.targetIds);
@@ -438,12 +449,16 @@ export default function App() {
   function chooseCourse(nextCourseId) {
     if (nextCourseId === courseId) return;
     const nextCourse = courseCatalog.find((item) => item.id === nextCourseId);
-    const nextSubject = getOverviewSubjects(nextCourse, overviewReviewLevel)[0];
-    const nextQuestion = firstQuestionFor(nextSubject);
+    // A linked drill may be above the current depth. Find it in the full
+    // catalog first, then apply the same depth adjustment as Resume.
+    const switchingMode = isOverviewBank && modes.some((mode) => mode.id === nextCourseId);
+    const sameSubject = switchingMode ? nextCourse.subjects.find((item) => item.id === subjectId) : null;
+    const nextSubject = sameSubject ?? getOverviewSubjects(nextCourse, overviewReviewLevel)[0];
+    const linkedId = isListRecall ? question.drillId : linkedList?.id;
+    const nextQuestion = sameSubject?.questions.find((item) => item.id === linkedId)
+      ?? firstQuestionFor(nextSubject);
 
-    setCourseId(nextCourse?.id ?? "");
-    setSubjectId(nextSubject?.id ?? "");
-    setQuestionId(nextQuestion?.id ?? "");
+    selectStudyQuestion(nextCourse, nextSubject, nextQuestion);
     loadQuestionRun(nextQuestion, nextQuestion?.recallMode === "list"
       ? "Recall the items in any order." : "Choose a blank and start filling from memory.");
   }
@@ -803,10 +818,10 @@ export default function App() {
             {" · "}{reviewLevel.description}
           </p>
         ) : null}
-        {Number.isInteger(course.listLimit) ? (
+        {course.id === OVERVIEW_LISTS_COURSE_ID ? (
           <p className="list-bank-description">
-            {course.subjects.reduce((count, item) => count + item.questions.length, 0)} focused lists across {course.subjects.length} subjects.
-            {" "}Limited to {course.listLimit} to keep review manageable.
+            <strong>{overviewListQuestions.length} checklists from {course.subjects.length} subjects</strong>
+            {" · "}Switch to {isArchive ? "Overview of Florida Law" : "Drills"} to practice this topic with prompts.
           </p>
         ) : null}
       </section>
@@ -825,6 +840,7 @@ export default function App() {
             <h2>{question.title}</h2>
             <p className="meta">
               {isOverviewBank && !isArchive ? subject.title : `${course.title} / ${subject.title}`}
+              {linkedList && !isArchive ? ` · Switch to Lists for “${linkedList.title}”` : ""}
             </p>
           </div>
           <p className="completion-indicator">
@@ -908,6 +924,7 @@ export default function App() {
         />
       ) : question.type === "sporcle-grid" ? (
         <SporcleGrid
+          runClosed={runClosed}
           activeAnswerId={activeAnswerId}
           drafts={gridDrafts}
           guessedIds={guessedIds}

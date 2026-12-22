@@ -46,12 +46,12 @@ test("list recall accepts arbitrary order, rejects vague entries, and never scor
   await expect(page.locator(".study-summary")).toContainText(`Full attempts: 1 · Best: ${answers.length}/${answers.length}`);
 });
 
-test("the curated count is visible only for the limited list bank", async ({ page }) => {
+test("the checklist count and mode switch guidance appear in Lists", async ({ page }) => {
   await openLists(page);
   await expect(page.locator(".list-bank-description")).toHaveText(
-    "13 focused lists across 5 subjects. Limited to 15 to keep review manageable.",
+    "13 checklists from 5 subjects · Switch to Overview of Florida Law to practice this topic with prompts.",
   );
-  await page.getByLabel("Select subject", { exact: true }).selectOption("florida-business-entities");
+  await page.getByLabel("Select subject", { exact: true }).selectOption({ label: "Corporations" });
   await expect(page.getByLabel("Select question", { exact: true }).locator("option")).toHaveCount(2);
   await page.getByLabel("Select class", { exact: true }).selectOption("overview-of-florida-law-fall-2026");
   await expect(page.locator(".list-bank-description")).toHaveCount(0);
@@ -113,7 +113,7 @@ test("CANT hints stay aligned through unordered recall, resume, and missed pract
 });
 
 for (const width of [1280, 390]) {
-  test(`every pilot list reveals in source order with readable context at ${width}px`, async ({ page }) => {
+  test(`every list reveals in study order with readable context at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await openLists(page);
     for (const subject of overviewListsCourse.subjects) {

@@ -1,10 +1,10 @@
-# Florida Business Entities curriculum
+# Florida Partnerships and Corporations
 
-Business Entities is a subject in Overview of Florida Law. The 50 original
-short-answer drills contain 360 recall blanks across corporations, general and
-limited partnerships, LLPs/LLLPs, and LLCs. Course materials determine scope;
-official statutes and decisions verify the legal targets. The application does
-not redistribute the source PDFs or their proprietary hypotheticals.
+In **Overview of Florida Law**, the former Business Entities drills now appear
+under two subjects. **Partnerships** covers general and limited partnerships,
+LLPs and LLLPs. **Corporations** includes 28 corporate drills and eight
+separately labeled LLC drills, following the Geis Corporations handout.
+Together the two subjects retain all 50 drills and 359 recall blanks.
 
 ## Course sources and scope
 
@@ -35,14 +35,20 @@ tender-offer, tax-eligibility, nonprofit, or professional-entity coverage.
 
 ## Review depths
 
-Selections are cumulative and filter whole drills. Existing question IDs and
-saved progress in other subjects are unchanged.
+Each depth includes all drills from the preceding depth. The split preserves
+question and answer IDs, scores and unfinished runs. Each cell gives
+**drills / answer blanks**.
 
-| Review depth | Drills | Blanks |
-| --- | ---: | ---: |
-| Core | 19 | 136 |
-| Standard | 41 | 291 |
-| Comprehensive | 50 | 360 |
+| Review depth | Partnerships | Corporations | Total |
+| --- | ---: | ---: | ---: |
+| Core | 5 / 40 | 14 / 95 | 19 / 135 |
+| Standard | 10 / 78 | 31 / 212 | 41 / 290 |
+| Comprehensive | 14 / 110 | 36 / 249 | 50 / 359 |
+
+Articles and Incorporation groups the registered office, the agent's name and
+written acceptance into one answer. Dividends and Solvency asks for each test
+in full. Both [Lists exercises](overview-lists-pilot.md) appear under
+**Corporations**. Partnerships is available in **Drills** only.
 
 Core includes formation, governance, financial and liability foundations for all
 three major entity families. Standard adds meeting procedure, rights enforcement,
@@ -73,9 +79,9 @@ dedicated practice:
 | FL.Geis.Partnerships.pdf | 20 | LP derivative procedure |
 | FL.Geis.Partnerships.pdf | 20–21 | LP conversion approval, continuity, and merger effects |
 
-These expand the existing **Business Entities** subject; they do not duplicate
-the same material under new Corporation or Partnership subjects. Each source
-continues to appear by its exact filename in the relevant Course material panel.
+The first four additions appear under **Corporations** and the remaining four
+under **Partnerships**. Each source appears by its exact filename in the
+relevant Course material panel.
 Original source text, filled annotation answers, and the existing drills were
 checked together. The PDFs remain local and are not copied into the website.
 
@@ -179,9 +185,8 @@ simplified issuer-registration thresholds.
 
 ## Implementation and checks
 
-`src/floridaBusinessEntitiesQuestions.js` contains the corporate drills and
-assembles the subject; `src/floridaBusinessEntitiesUnincorporated.js` contains
-the partnerships and LLCs. The modules explicitly classify each drill's minimum
+`src/courses/overview.js` lists Partnerships and Corporations separately.
+The curriculum modules explicitly classify each drill's minimum
 review level. Sporcle grids use active-blank matching so a generic answer cannot
 fill unrelated legal concepts elsewhere in the drill.
 

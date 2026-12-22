@@ -26,7 +26,7 @@ test("Overview opens in Core and keeps an unfinished drill when visiting empty c
   await expect(page.getByLabel("Select class", { exact: true })).toHaveCount(0);
   await expect(mode(page, "Drills")).toHaveAttribute("aria-pressed", "true");
   await expect(depth(page)).toHaveValue("core");
-  await expect(subject(page).locator("option")).toHaveCount(9);
+  await expect(subject(page).locator("option")).toHaveCount(10);
   await depth(page).selectOption("standard");
   await subject(page).selectOption("florida-civil-procedure-timelines");
   await question(page).selectOption("fl-civpro-timelines-service");
@@ -48,7 +48,7 @@ test("Overview opens in Core and keeps an unfinished drill when visiting empty c
   await expect(draft).toHaveValue("unfinished answer");
 });
 
-test("all Overview questions and lists are selectable in their original order", async ({ page }) => {
+test("all Overview questions and lists are selectable in catalog order", async ({ page }) => {
   await page.goto("./");
   await depth(page).selectOption("comprehensive");
   const drills = original.find((course) => course.id === OVERVIEW_COURSE_ID);
@@ -61,6 +61,120 @@ test("all Overview questions and lists are selectable in their original order", 
       expect(ids).toEqual(item.questions.map((drill) => drill.id));
     }
   }
+});
+
+for (const width of [1280, 375]) {
+  test(`all 13 checklists link both ways and reveal their drill's qualifications at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("./");
+    await mode(page, "Lists").click();
+    await expect(page.locator(".list-bank-description")).toContainText("13 checklists from 5 subjects");
+    for (const group of overviewListsCourse.subjects) {
+      await subject(page).selectOption(group.id);
+      for (const item of group.questions) {
+        await question(page).selectOption(item.id);
+        await expect(page.locator(".list-item-blank")).toHaveCount(getQuestionAnswers(item).length);
+        await expect(page.locator(".answer-indicator, .list-explanation")).toHaveCount(0);
+        await mode(page, "Drills").click();
+        await expect(subject(page)).toHaveValue(group.id);
+        await expect(question(page)).toHaveValue(item.drillId);
+        await expect(page.locator(".quiz-heading .meta")).toContainText(item.title);
+        if (item === list) await expect(depth(page)).toHaveValue("comprehensive");
+        await expect(page.locator(".checklist-column input")).toHaveCount(getQuestionAnswers(item).length);
+        await expect(page.locator(".column-explanation")).toHaveCount(0);
+        await page.getByRole("button", { name: "Reveal Missed Answers" }).click();
+        await expect(page.locator(".column-explanation")).toHaveText(item.listExplanation);
+        const revealed = await page.locator(".checklist-column .answer-value").allTextContents();
+        expect(revealed.sort()).toEqual(getQuestionAnswers(item).map((entry) => entry.answer).sort());
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), item.id).toBe(true);
+        await mode(page, "Lists").click();
+        await expect(question(page)).toHaveValue(item.id);
+        await expect(page.locator(".study-summary")).toContainText("Full attempts: 0");
+      }
+    }
+  });
+}
+
+test("switching formats restores each run and keeps non-checklist blanks in Drills", async ({ page }) => {
+  await page.goto("./");
+  await subject(page).selectOption("ucc-9-secured-transactions");
+  await question(page).selectOption("ucc-9-attachment-requirements");
+  const value = page.locator('[data-answer-id="ucc9-attachment-value"] input');
+  await value.fill("value");
+  await value.press("Enter");
+  await expect(page.locator(".completion-indicator")).toHaveText("Filled 1 of 4");
+  await mode(page, "Lists").click();
+  await expect(question(page)).toHaveValue("fl-lists-attachment-requirements");
+  await expect(page.locator(".completion-indicator")).toHaveText("Recalled 0 of 3");
+  const input = page.getByRole("textbox", { name: "List answer", exact: true });
+  await input.fill("after acquired property");
+  await input.press("Enter");
+  await expect(page.getByRole("status")).toContainText("No match");
+  await input.fill("signed security agreement");
+  await input.press("Enter");
+  await expect(page.locator(".completion-indicator")).toHaveText("Recalled 1 of 3");
+  await mode(page, "Drills").click();
+  await expect(depth(page)).toHaveValue("core");
+  await expect(page.locator(".answer-value")).toHaveText("Value has been given");
+  await mode(page, "Lists").click();
+  await expect(page.locator(".list-item-answer")).toContainText("security-agreement formality");
+  await expect(page.locator(".list-item-explanation")).toHaveCount(0);
+  await page.getByRole("button", { name: "Reveal Missed Answers" }).click();
+  await expect(page.locator(".list-item-explanation")).toContainText("chattel paper");
+});
+
+test("Bruce drills distinguish Florida answers and resume at the required review depth", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("./");
+  await subject(page).selectOption("ucc-9-secured-transactions");
+  await expect(question(page).locator("option")).toHaveCount(15);
+  await depth(page).selectOption("standard");
+  await question(page).selectOption("ucc-9-strict-foreclosure");
+  await page.locator(".course-sources summary").click();
+  await expect(page.locator(".course-sources")).toContainText("MEE.Bruce.SecTrans..pdf — PDF pp. 41–42");
+  await expect(page.locator(".source-line a")).toHaveAttribute("href", /2026\/679\.620$/);
+
+  const florida = page.locator('[data-answer-id="ucc9-acceptance-objections-florida"]');
+  const blank = florida.getByRole("textbox");
+  await blank.fill("20 days");
+  await blank.press("Enter");
+  await expect(page.getByRole("status")).toContainText("No match for this blank");
+  await expect(page.locator(".completion-indicator")).toHaveText("Filled 0 of 6");
+  await blank.fill("thirty days");
+  await blank.press("Enter");
+  await expect(florida.locator(".answer-value")).toHaveText("30 days");
+  await expect(page.locator(".save-state")).toContainText("Progress saved");
+
+  await page.reload();
+  await resume(page).click();
+  await expect(depth(page)).toHaveValue("standard");
+  await expect(question(page)).toHaveValue("ucc-9-strict-foreclosure");
+  await expect(page.locator(".completion-indicator")).toHaveText("Filled 1 of 6");
+  await page.getByRole("button", { name: "Reveal Missed Answers" }).click();
+  await expect(page.locator('[data-answer-id="ucc9-acceptance-objections-model"] .answer-value')).toHaveText("20 days");
+  await expect(florida.locator(".answer-value")).toHaveText("30 days");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("a Standard checklist opens its full drill at Standard and shows notes on completion", async ({ page }) => {
+  await page.goto("./");
+  await mode(page, "Lists").click();
+  await question(page).selectOption("fl-lists-transfer-warranties");
+  await mode(page, "Drills").click();
+  await expect(depth(page)).toHaveValue("standard");
+  await expect(question(page)).toHaveValue("ucc-3-transfer-warranties");
+  const answers = ["entitled to enforce", "genuine and authorized signatures", "no alteration",
+    "no defenses or recoupment claims", "no known insolvency proceedings"];
+  for (const answer of answers) {
+    await expect(page.locator(".column-explanation")).toHaveCount(0);
+    const blank = page.locator(".checklist-column input").first();
+    await blank.fill(answer);
+    await blank.press("Enter");
+  }
+  await expect(page.locator(".completion-indicator")).toHaveText("Filled 5 of 5");
+  await expect(page.locator(".column-explanation")).toContainText("authenticity and authorization");
+  await mode(page, "Lists").click();
+  await expect(page.locator(".completion-indicator")).toHaveText("Recalled 0 of 5");
 });
 
 test("mobile course navigation preserves Lists and its draft", async ({ page }) => {

@@ -3,6 +3,7 @@
 // Chapter/page references refer to FL.Allen.CivilProcedure.pdf, not the linked
 // rule compilation. The handout itself is not redistributed with the app.
 const rulesUrl = "https://www-media.floridabar.org/uploads/2026/04/Civil-Procedure-Rules-04-01-26.pdf";
+const checklistRulesUrl = "https://www-media.floridabar.org/uploads/2026/10/Civil-Procedure-Rules-10-01-26-1.pdf";
 const appellateUrl = "https://www-media.floridabar.org/uploads/2026/06/Appellate-Court-Rules-07-01-26.pdf";
 const smallClaimsUrl = "https://www-media.floridabar.org/uploads/2026/08/2026_01-JUL-Small-Claims-Rules-7-1-2026-1.pdf";
 
@@ -110,12 +111,53 @@ export const floridaCivilProcedureQuestions = [
         ["reply", "Pleading an avoidance of an affirmative defense", "Reply"],
         ["motion", "Request for a court ruling; not a pleading", "Motion"],
       ]),
-      column("claim-content", "Claim Requirements", [
-        ["jurisdiction", "Why this court can hear the case, if not already established", "Jurisdictional statement", "statement of jurisdiction", "jurisdiction"],
-        ["facts", "Florida pleading standard: state these, not bare legal conclusions", "Ultimate facts", "ultimate fact pleading"],
-        ["relief", "What the claimant asks the court to award", "Demand for relief", "demand", "requested relief"],
-      ]),
-    ]),
+      {
+        id: "claim-content",
+        title: "Claim Requirements",
+        list: {
+          id: "fl-lists-claim-for-relief",
+          title: "Claims for Relief: Three Required Parts",
+          prompt: "Recall the three required parts of a pleading claiming relief under Florida Rule 1.110(b).",
+        },
+        explanation: "The pleading must state a cause of action. These three parts apply to original claims, counterclaims, crossclaims, and third-party claims. A new jurisdictional statement is unnecessary only if jurisdiction already exists and the claim requires no new grounds. Alternative or different types of relief may be demanded; every complaint is treated as requesting general relief.",
+        answers: [
+          {
+            id: "fl-civpro-claim-content-jurisdiction",
+            listId: "fl-lists-claim-for-relief-jurisdiction",
+            indicator: "Why this court can hear the case, if not already established",
+            answer: "Short, plain statement of the grounds for the court's jurisdiction",
+            acceptedAnswers: ["jurisdictional statement", "statement of jurisdiction", "grounds for jurisdiction", "jurisdiction"],
+            explanation: "Omit a new jurisdictional statement only when the court already has jurisdiction and the claim needs no new jurisdictional grounds.",
+          },
+          {
+            id: "fl-civpro-claim-content-facts",
+            listId: "fl-lists-claim-for-relief-ultimate-facts",
+            indicator: "Florida pleading standard: state these, not bare legal conclusions",
+            answer: "Short, plain statement of ultimate facts showing entitlement to relief",
+            acceptedAnswers: [
+              "ultimate facts",
+              "statement of ultimate facts",
+              "ultimate facts showing entitlement to relief",
+              "ultimate fact pleading",
+            ],
+          },
+          {
+            id: "fl-civpro-claim-content-relief",
+            listId: "fl-lists-claim-for-relief-demand",
+            indicator: "What the claimant asks the court to award",
+            answer: "Demand for judgment granting the relief claimed",
+            acceptedAnswers: ["demand for judgment", "demand for relief", "prayer for relief", "demand", "requested relief"],
+          },
+        ],
+      },
+    ], {
+      sourceUrl: checklistRulesUrl,
+      sourceLabel: "Florida Rule of Civil Procedure 1.110(b) — October 1, 2026 compilation",
+      courseSources: [
+        "FL.Allen.CivilProcedure.pdf — Chapter 5, pp. 11–12.",
+        "Official reference: Florida Rule of Civil Procedure 1.110(b). Verified October 23, 2026.",
+      ],
+    }),
 
   drill("answers-and-amendments", "Answers and Amended Pleadings", 6, "12–15",
     "Fill the response rules and distinguish amendments from supplements.", [
@@ -136,12 +178,48 @@ export const floridaCivilProcedureQuestions = [
 
   drill("pre-answer-motions", "Pre-Answer Motions and Waiver", 7, "16–17",
     "Recall which defenses expire if omitted from the first permitted response.", [
-      column("waivable-defenses", "Raise in First Rule 1.140 Motion, or Answer if None", [
-        ["personal", "Objection to power over the defendant", "Lack of personal jurisdiction", "personal jurisdiction"],
-        ["venue", "Objection to the county selected", "Improper venue", "venue"],
-        ["process", "Objection to the summons itself", "Insufficiency of process", "insufficient process"],
-        ["service", "Objection to how process was delivered", "Insufficiency of service of process", "insufficient service", "service of process"],
-      ]),
+      {
+        id: "waivable-defenses",
+        title: "Raise in First Rule 1.140 Motion, or Answer if None",
+        list: {
+          id: "fl-lists-waivable-defenses",
+          title: "Pre-Answer Defenses: Four Subject to Early Waiver",
+          prompt: "Recall the four Rule 1.140(b) defenses subject to early waiver under Florida Rule 1.140(g)–(h).",
+        },
+        explanation: "Raise these defenses when available in the first motion under Rule 1.140, or in the responsive pleading if no such motion is made. A party cannot reserve a then-available omitted defense for a later motion. Rule 1.140(h)(2) separately preserves failure to state a cause of action or legal defense and failure to join an indispensable party through the permitted later stages; subject matter jurisdiction may be raised at any time.",
+        answers: [
+          {
+            id: "fl-civpro-waivable-defenses-personal",
+            listId: "fl-lists-waivable-defenses-personal-jurisdiction",
+            indicator: "Objection to power over the defendant",
+            answer: "Lack of personal jurisdiction",
+            acceptedAnswers: ["lack of jurisdiction over the person", "no personal jurisdiction", "personal jurisdiction"],
+          },
+          {
+            id: "fl-civpro-waivable-defenses-venue",
+            listId: "fl-lists-waivable-defenses-venue",
+            indicator: "Objection to the county selected",
+            answer: "Improper venue",
+            acceptedAnswers: ["incorrect venue", "wrong venue", "venue"],
+          },
+          {
+            id: "fl-civpro-waivable-defenses-process",
+            listId: "fl-lists-waivable-defenses-process",
+            indicator: "Objection to the summons itself",
+            answer: "Insufficiency of process",
+            acceptedAnswers: ["insufficient process", "defective process"],
+            explanation: "This challenges the process itself, such as a defective summons.",
+          },
+          {
+            id: "fl-civpro-waivable-defenses-service",
+            listId: "fl-lists-waivable-defenses-service",
+            indicator: "Objection to how process was delivered",
+            answer: "Insufficiency of service of process",
+            acceptedAnswers: ["insufficient service of process", "insufficient service", "defective service of process", "service of process"],
+            explanation: "This challenges how process was served, rather than the contents of the process.",
+          },
+        ],
+      },
       column("preserved-defenses", "Longer-Lived Defenses and Other Motions", [
         ["claim", "Legal sufficiency defense that can still be raised at trial", "Failure to state a cause of action", "failure to state a claim"],
         ["party", "Missing-party defense that can still be raised at trial", "Failure to join an indispensable party", "indispensable party"],
@@ -149,7 +227,14 @@ export const floridaCivilProcedureQuestions = [
         ["definite", "Motion when a pleading is too vague to answer", "Motion for a more definite statement", "more definite statement"],
         ["strike", "Motion to remove scandalous or immaterial matter", "Motion to strike", "strike"],
       ]),
-    ]),
+    ], {
+      sourceUrl: checklistRulesUrl,
+      sourceLabel: "Florida Rule of Civil Procedure 1.140(b), (g)–(h) — October 1, 2026 compilation",
+      courseSources: [
+        "FL.Allen.CivilProcedure.pdf — Chapter 7, pp. 16–17.",
+        "Official reference: Florida Rule of Civil Procedure 1.140(b), (g)–(h). Verified October 23, 2026.",
+      ],
+    }),
 
   drill("counterclaims-and-crossclaims", "Counterclaims and Crossclaims", 8, "18–19",
     "Classify the claim by the relationship between parties and the underlying transaction.", [
@@ -199,34 +284,163 @@ export const floridaCivilProcedureQuestions = [
 
   drill("class-actions", "Class Actions", 11, "23–26",
     "Recall the four class prerequisites and the extra requirements for a damages class.", [
-      column("class-prerequisites", "Every Class", [
-        ["numerosity", "Too many members for practical joinder", "Numerosity"],
-        ["commonality", "Shared question of law or fact", "Commonality"],
-        ["typicality", "Representative's claim resembles members' claims", "Typicality"],
-        ["adequacy", "Fair protection of members' interests", "Adequacy of representation", "adequacy", "adequate representation"],
-      ]),
+      {
+        id: "class-prerequisites",
+        title: "Every Class",
+        list: {
+          id: "fl-lists-class-prerequisites",
+          title: "Class Actions: Four Prerequisites",
+          prompt: "Recall the four prerequisites to class representation under Florida Rule 1.220(a).",
+          mnemonic: "CANT",
+          order: [
+            "fl-lists-class-prerequisites-commonality",
+            "fl-lists-class-prerequisites-adequacy",
+            "fl-lists-class-prerequisites-numerosity",
+            "fl-lists-class-prerequisites-typicality",
+          ],
+          progressAnswerOrder: [
+            "fl-lists-class-prerequisites-numerosity",
+            "fl-lists-class-prerequisites-commonality",
+            "fl-lists-class-prerequisites-typicality",
+            "fl-lists-class-prerequisites-adequacy",
+          ],
+        },
+        explanation: "All four prerequisites are required. They do not alone establish that a class action may proceed: the court must also find a basis under Rule 1.220(b). Predominance and superiority belong to the separate subdivision (b)(3) route rather than this four-item list.",
+        answers: [
+          {
+            id: "fl-civpro-class-prerequisites-numerosity",
+            listId: "fl-lists-class-prerequisites-numerosity",
+            indicator: "Too many members for practical joinder",
+            answer: "Numerosity",
+            acceptedAnswers: ["impracticability of joinder", "joinder impracticable"],
+            explanation: "The class is large enough that separately joining every member is impracticable.",
+          },
+          {
+            id: "fl-civpro-class-prerequisites-commonality",
+            listId: "fl-lists-class-prerequisites-commonality",
+            indicator: "Shared question of law or fact",
+            answer: "Commonality",
+            acceptedAnswers: ["common questions of law or fact", "common question of law or fact"],
+            explanation: "The representative's claim or defense raises legal or factual questions common to those raised by each class member's claim or defense.",
+          },
+          {
+            id: "fl-civpro-class-prerequisites-typicality",
+            listId: "fl-lists-class-prerequisites-typicality",
+            indicator: "Representative's claim resembles members' claims",
+            answer: "Typicality",
+            acceptedAnswers: ["typical claims or defenses", "typical claim or defense"],
+            explanation: "The representative's claim or defense is typical of each class member's claim or defense.",
+          },
+          {
+            id: "fl-civpro-class-prerequisites-adequacy",
+            listId: "fl-lists-class-prerequisites-adequacy",
+            indicator: "Fair protection of members' interests",
+            answer: "Adequacy of representation",
+            acceptedAnswers: ["adequacy", "adequate representation", "fair and adequate representation"],
+            explanation: "The representative can fairly and adequately protect and represent each class member's interests.",
+          },
+        ],
+      },
       column("class-types", "Certification and Settlement", [
         ["predominance", "Rule 1.220(b)(3): common issues outweigh individual ones", "Predominance", "predominate"],
         ["superiority", "Rule 1.220(b)(3): class procedure is the best adjudication method", "Superiority", "superior"],
         ["injunction", "Rule 1.220(b)(2): typical class-wide relief", "Injunctive or declaratory relief", "injunction or declaratory judgment"],
         ["settlement", "Needed to settle or dismiss a certified class action", "Court approval", "court permission"],
       ]),
-    ]),
+    ], {
+      sourceUrl: checklistRulesUrl,
+      sourceLabel: "Florida Rule of Civil Procedure 1.220(a) — October 1, 2026 compilation",
+      courseSources: [
+        "FL.Allen.CivilProcedure.pdf — Chapter 11, pp. 23–26.",
+        "Official reference: Florida Rule of Civil Procedure 1.220(a). Verified October 23, 2026.",
+      ],
+    }),
 
   drill("initial-disclosures", "Initial Discovery Disclosures", 12, "26–27",
     "Recall the default disclosures and timing. Current Rule 1.280 exempts noneconomic damages from computation, but still requires categories and supporting documents.", [
-      column("disclosures", "What to Disclose Without a Request", [
-        ["witnesses", "People with information you may use to support claims or defenses", "Witness identities and contact information", "witnesses", "witness information"],
-        ["documents", "Supporting records and things: copies or category/location descriptions", "Documents, ESI, and tangible things", "documents and ESI", "documents"],
-        ["damages", "Economic damages: numbers by category with supporting materials", "Damages computations", "computation of damages", "damages"],
-        ["insurance", "Agreements potentially covering a judgment", "Insurance policies", "insurance agreements", "insurance"],
-      ]),
+      {
+        id: "disclosures",
+        title: "What to Disclose Without a Request",
+        list: {
+          id: "fl-lists-initial-disclosures",
+          title: "Initial Disclosures: Four Categories",
+          prompt: "Recall the four initial disclosure categories under Florida Rule 1.280(a)(1), as effective October 23, 2026.",
+        },
+        explanation: "These four categories are disclosed without awaiting a request, subject to privilege or protection, exempt proceedings under Rule 1.280(a)(2), and court orders. The ordinary deadline is 60 days after service of the complaint or joinder unless the court sets another time. The October 8, 2026 amendment in SC2025-1497 takes effect January 1, 2027; it changes the damages-support procedure to availability for inspection and copying under Rule 1.350. This drill retains the rule effective October 23, 2026.",
+        answers: [
+          {
+            id: "fl-civpro-disclosures-witnesses",
+            listId: "fl-lists-initial-disclosures-individuals",
+            indicator: "People with information you may use to support claims or defenses",
+            answer: "Individuals with discoverable information, their contact details, and information subjects",
+            acceptedAnswers: [
+              "witness information",
+              "witness identities and contact information",
+              "individuals with discoverable information",
+              "witnesses",
+            ],
+            explanation: "Identify each individual likely to have discoverable information that the party may use to support a claim or defense, and the subjects of the information. Give the name and, if known, address, telephone number, and email address. Solely impeachment use is excluded.",
+          },
+          {
+            id: "fl-civpro-disclosures-documents",
+            listId: "fl-lists-initial-disclosures-records",
+            indicator: "Supporting records and things: copies or category/location descriptions",
+            answer: "Supporting documents, electronically stored information, and tangible things",
+            acceptedAnswers: [
+              "documents ESI and tangible things",
+              "documents electronically stored information and tangible things",
+              "supporting records",
+              "supporting records and things",
+              "documents and ESI",
+              "documents",
+            ],
+            explanation: "For material the party may use to support claims or defenses, provide copies OR descriptions by category and location when in the party's possession, custody, or control. When outside that possession, custody, or control, provide category-and-location descriptions. Solely impeachment use is excluded.",
+          },
+          {
+            id: "fl-civpro-disclosures-damages",
+            listId: "fl-lists-initial-disclosures-damages",
+            indicator: "Economic damages: numbers by category with supporting materials",
+            answer: "Damages categories, required computations, and supporting materials",
+            acceptedAnswers: [
+              "damages disclosures",
+              "damages computations",
+              "damages computations and supporting documents",
+              "damages categories computations and supporting materials",
+              "computation of damages",
+              "damages",
+            ],
+            explanation: "Provide a computation for each claimed damages category and copies of the nonprivileged, unprotected materials underlying it, including materials about the nature and extent of injuries. Noneconomic damages need no computation, but their categories and supporting documents must still be disclosed under the rule effective on the verification date.",
+          },
+          {
+            id: "fl-civpro-disclosures-insurance",
+            listId: "fl-lists-initial-disclosures-insurance",
+            indicator: "Agreements potentially covering a judgment",
+            answer: "Insurance policies or agreements potentially covering the judgment",
+            acceptedAnswers: [
+              "insurance policies or agreements",
+              "insurance policies",
+              "insurance agreements",
+              "insurance coverage",
+              "insurance",
+            ],
+            explanation: "Provide a copy of each policy or agreement under which an insurance business may pay all or part of a possible judgment, or indemnify or reimburse payments satisfying it.",
+          },
+        ],
+      },
       column("disclosure-timing", "Timing and Exceptions", [
         ["deadline", "Default period after service of complaint or joinder", "60 days", "60"],
         ["impeachment", "Sole use that exempts supporting witnesses and documents", "Impeachment", "solely for impeachment"],
         ["prerequisite", "Before seeking discovery, ordinarily satisfy these obligations", "Own initial disclosures", "initial disclosures", "initial disclosure obligations"],
       ]),
-    ]),
+    ], {
+      sourceUrl: checklistRulesUrl,
+      sourceLabel: "Florida Rule of Civil Procedure 1.280(a)(1) — October 1, 2026 compilation",
+      courseSources: [
+        "FL.Allen.CivilProcedure.pdf — Chapter 12, pp. 26–27.",
+        "Official reference: Florida Rule of Civil Procedure 1.280(a)(1)–(4), October 1, 2026 compilation. Verified October 23, 2026.",
+        "Future amendment: SC2025-1497, October 8, 2026, effective January 1, 2027 — https://flcourts-media.ccplatform.net/content/download/2496486/opinion/Opinion_SC2025-1497.pdf",
+      ],
+    }),
 
   drill("discovery-scope", "Discovery Scope and Protection", 13, "27–29",
     "Identify the scope limits and the protections for litigation preparation.", [

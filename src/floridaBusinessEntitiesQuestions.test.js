@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courseCatalog } from "./courseData.js";
 import {
-  floridaBusinessEntitiesQuestions as questions,
+  floridaPartnershipsQuestions,
+  floridaCorporationsQuestions,
   floridaBusinessEntitiesLevels,
 } from "./floridaBusinessEntitiesQuestions.js";
 import { getQuestionAnswers, isAnswerMatch, normalizeAnswer } from "./quizLogic.js";
@@ -14,7 +15,7 @@ import {
 } from "./overviewReview.js";
 
 const overview = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID);
-const subjectId = "florida-business-entities";
+const questions = [...floridaPartnershipsQuestions, ...floridaCorporationsQuestions];
 const answersById = new Map(questions.flatMap(getQuestionAnswers).map((answer) => [answer.id, answer]));
 const answer = (id) => {
   const entry = answersById.get(`fl-be-${id}`);
@@ -23,22 +24,32 @@ const answer = (id) => {
 };
 const accepts = (id, guess) => isAnswerMatch(answer(id), normalizeAnswer(guess));
 
-test("Business Entities integrates corporations, partnerships, and LLCs at every review depth", () => {
-  assert.equal(overview.subjects.find((subject) => subject.id === subjectId).questions, questions);
-  assert.deepEqual(Object.keys(floridaBusinessEntitiesLevels).sort(), questions.map((question) => question.id).sort());
-  const subsets = OVERVIEW_REVIEW_LEVELS.map(({ id }) =>
-    getOverviewSubjects(overview, id).find((subject) => subject.id === subjectId).questions,
-  );
-  for (const subset of subsets) {
-    assert.ok(subset.length > 0);
-    assert.ok(subset.some((question) => question.id === "fl-be-corporate-identity"));
-    assert.ok(subset.some((question) => question.id.startsWith("fl-be-gp-")));
-    assert.ok(subset.some((question) => question.id.startsWith("fl-be-llc-")));
+test("Partnerships and Corporations are separate subjects in handout order at every depth", () => {
+  assert.ok(!overview.subjects.some((subject) => subject.title === "Business Entities"));
+  assert.deepEqual(Object.keys(floridaBusinessEntitiesLevels).sort(), questions.map(({ id }) => id).sort());
+  const counts = [[5, 14], [10, 31], [14, 36]];
+  for (const [index, level] of OVERVIEW_REVIEW_LEVELS.entries()) {
+    const subjects = getOverviewSubjects(overview, level.id);
+    const start = subjects.findIndex(({ title }) => title === "Partnerships");
+    const [partnerships, corporations] = subjects.slice(start, start + 2);
+    assert.equal(partnerships.id, "florida-partnerships");
+    assert.equal(corporations.id, "florida-corporations");
+    assert.equal(corporations.title, "Corporations");
+    assert.deepEqual([partnerships.questions.length, corporations.questions.length], counts[index]);
+    for (const question of partnerships.questions) {
+      assert.match(question.courseSources[0], /^FL\.Geis\.Partnerships\.pdf/);
+    }
+    assert.ok(corporations.questions.some(({ id }) => id === "fl-be-corporate-identity"));
+    assert.ok(corporations.questions.some(({ title }) => title.startsWith("LLC ")));
+    assert.ok(corporations.questions.every(({ id }) => !/^fl-be-(gp-|lp-|special-partnerships)/.test(id)));
+    if (level.id === "comprehensive") {
+      assert.deepEqual(partnerships.questions, floridaPartnershipsQuestions);
+      assert.deepEqual(corporations.questions, floridaCorporationsQuestions);
+      assert.equal(corporations.questions.filter(({ id }) => id.startsWith("fl-be-llc-")).length, 8);
+    }
   }
-  assert.ok(subsets[0].length < subsets[1].length);
-  assert.ok(subsets[1].length < subsets[2].length);
-  assert.deepEqual(subsets[2], questions);
   for (const question of questions) {
+    assert.doesNotMatch(question.title, /Business Entities/);
     assert.equal(getOverviewQuestionLevel(question.id), floridaBusinessEntitiesLevels[question.id]);
   }
 });
@@ -54,6 +65,11 @@ test("Business Entities drills identify course PDF pages and Florida or federal 
     if (question.id === "fl-be-federal-securities") {
       assert.match(question.sourceUrl, /^https:\/\/www\.law\.cornell\.edu\/cfr\/text\//);
       assert.match(question.sourceLabel, /Federal securities law/, question.id);
+    } else if (question.id === "fl-be-distributions") {
+      const source = new URL(question.sourceUrl);
+      assert.equal(source.origin, "https://www.leg.state.fl.us");
+      assert.equal(source.searchParams.get("URL"), "0600-0699/0607/Sections/0607.06401.html");
+      assert.match(question.sourceLabel, /Florida Statutes § 607\.06401/);
     } else {
       assert.match(question.sourceUrl, /^https:\/\/www\.flsenate\.gov\/Laws\/Statutes\/2026\/\d+\.\d+$/);
       assert.match(question.sourceLabel, /Florida Statutes/, question.id);
@@ -82,6 +98,28 @@ test("every canonical answer and alias scores in its selected blank without coll
       }
     }
   }
+});
+
+test("articles score the five complete groups and keep each office's requirements together", () => {
+  const formation = questions.find((question) => question.id === "fl-be-formation");
+  const articles = formation.columns.find((column) => column.id === "articles");
+  assert.equal(articles.answers.length, 5);
+  assert.ok(accepts("articles-office", "principal office and mailing addresses"));
+  assert.ok(!accepts("articles-office", "principal office"));
+  assert.ok(accepts("articles-registered-office", "registered office agent and written acceptance"));
+  assert.ok(!accepts("articles-registered-office", "registered agent"));
+  assert.ok(!accepts("articles-registered-office", "registered office address"));
+  assert.ok(!answersById.has("fl-be-articles-agent"));
+});
+
+test("distribution blanks require the two solvency tests while preserving the board and liability questions", () => {
+  assert.ok(accepts("distributions-equity", "cash flow test"));
+  assert.ok(accepts("distributions-assets", "balance sheet test"));
+  assert.ok(!accepts("distributions-equity", "due"));
+  assert.ok(!accepts("distributions-assets", "preferences"));
+  assert.ok(accepts("distributions-declare", "board"));
+  assert.ok(accepts("distributions-both", "yes"));
+  assert.ok(accepts("distributions-liability", "conduct"));
 });
 
 test("corporate documents, promoter release, and direct claims retain their distinct legal answers", () => {

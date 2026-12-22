@@ -23,8 +23,7 @@ function column(id, title, rows) {
   };
 }
 
-function drill(id, title, pages, focus, columns, rules, clarification) {
-  const [notes, outline, flowers] = pages;
+function criminalGrid({ id, title, prompt, columns, sourceLabel, courseSources }) {
   return {
     id: `fl-crimpro-${id}`,
     type: "sporcle-grid",
@@ -32,8 +31,18 @@ function drill(id, title, pages, focus, columns, rules, clarification) {
     answerLayout: "stacked",
     answerMatching: "active",
     title: `Florida Criminal Procedure: ${title}`,
-    prompt: focus,
+    prompt,
     sourceUrl: rulesUrl,
+    sourceLabel,
+    courseSources,
+    columns,
+  };
+}
+
+function drill(id, title, pages, prompt, columns, rules, clarification) {
+  const [notes, outline, flowers] = pages;
+  return criminalGrid({
+    id, title, prompt, columns,
     sourceLabel: "Florida Rules of Criminal Procedure — October 1, 2026 compilation",
     courseSources: [
       ...(notes ? [`${notesFile} — PDF pp. ${notes}.`] : []),
@@ -42,9 +51,14 @@ function drill(id, title, pages, focus, columns, rules, clarification) {
       `Current-rule reference: ${rules}.`,
       ...(clarification ? [`Current-rule clarification: ${clarification}`] : []),
     ],
-    columns,
-  };
+  });
 }
+
+const warrantMnemonic = "SCANND";
+const warrantCourseSources = [
+  "FL.Flowers.CriminalProcedure.pdf — PDF p. 2, Chapter 1.B.2 (Form).",
+  "Speechify/FL.Flowers.CriminalProcedure.Speechify.txt — Chapter 1, Arrest Warrants, Form (six completed course items).",
+];
 
 export const floridaCriminalProcedureQuestions = [
   drill("courts-and-process", "Courts and Compelling Appearance", ["1, 3", "1–2", "4–5, 7–8"],
@@ -80,6 +94,121 @@ export const floridaCriminalProcedureQuestions = [
     ], "Rules 3.120–3.121; Florida Constitution art. I, § 12; Florida Statutes §§ 933.04–933.05",
     "The search-warrant column is a separately identified Flowers supplement. Constitutional investigation topics are not substituted for the slide notes' procedural scope."),
 
+  criminalGrid({
+    id: "arrest-warrant-course-contents",
+    title: "Arrest Warrant Course Checklist",
+    prompt: "Recall the six contents in the Flowers course checklist. The companion drill covers the seven groups in Rule 3.121(a).",
+    sourceLabel: "Fla. R. Crim. P. 3.121(a) — current-rule comparison (October 1, 2026)",
+    courseSources: warrantCourseSources,
+    columns: [
+      {
+        ...column("warrant-course", "Six Course Contents", [
+          ["signature", "What shows the issuing judge's approval?",
+            "Signature of the judge",
+            "judge signature", "judges signature", "signature of judge", "signed by the judge",
+            "signed by judge", "judicial signature",
+            { listId: "fl-lists-warrant-course-signature" }],
+          ["county", "How does the warrant identify where it was issued?",
+            "County where it is issued",
+            "county of issuance", "county issued", "issuing county", "county where issued",
+            { listId: "fl-lists-warrant-course-county" }],
+          ["bail", "What dollar amount concerns the defendant's release?",
+            "Amount of bail",
+            "bail amount", "amount of bond", "bond amount", "bail",
+            { listId: "fl-lists-warrant-course-bail",
+              explanation: "Rule 3.121(a)(7) applies when a right to bail exists and calls for bail or other release conditions, plus a return date." }],
+          ["defendant-name", "What identifies the person to be arrested?",
+            "Name of the defendant, if known",
+            "name of defendant", "defendant name", "defendants name", "name of the defendant",
+            "name of defendant if known", "defendant identification", "name or description",
+            { listId: "fl-lists-warrant-course-defendant-name",
+              explanation: "The course adds a photograph if available or a good description. The current rule requires reasonably certain identification if the name is unknown and a photograph if reasonably available." }],
+          ["offense", "What describes the alleged crime?",
+            "Nature of the offense",
+            "offense", "nature of offense", "offense charged", "description of offense",
+            { listId: "fl-lists-warrant-course-offense" }],
+          ["date", "What shows when the warrant was issued?",
+            "Date the warrant is issued",
+            "date of issuance", "issuance date", "date issued", "date of issue", "warrant date",
+            { listId: "fl-lists-warrant-course-date" }],
+        ]),
+        mnemonic: warrantMnemonic,
+        explanation: "These six course items are a memory checklist. The companion seven-group Rule 3.121(a) drill also covers the written State-of-Florida form and arrest-and-bring command; it groups date with county and includes identification, judicial-signature, and release qualifications. Completing this checklist does not establish compliance with the entire rule.",
+        list: {
+          id: "fl-lists-arrest-warrant-course-contents",
+          title: "Arrest Warrant: Six Course Contents",
+          prompt: "Recall the six contents in the Flowers course checklist, in any order. This course checklist is not an exhaustive statement of Rule 3.121(a).",
+          mnemonic: warrantMnemonic,
+          // The original storage order predates the mnemonic presentation.
+          progressAnswerOrder: ["defendant-name", "offense", "date", "county", "bail", "signature"]
+            .map((key) => `fl-lists-warrant-course-${key}`),
+        },
+      },
+    ],
+  }),
+
+  criminalGrid({
+    id: "arrest-warrant-rule-requirements",
+    title: "Arrest Warrant Rule Requirements",
+    prompt: "Recall each of the seven numbered groups in Rule 3.121(a). Keep alternatives and conditions within their group.",
+    sourceLabel: "Fla. R. Crim. P. 3.121(a)(1)–(7) — October 1, 2026 compilation, p. 43",
+    courseSources: [
+      ...warrantCourseSources,
+      "Current-rule companion: expands the six-item course checklist to all seven numbered groups in Rule 3.121(a).",
+    ],
+    columns: [
+      {
+        ...column("warrant-rule", "Seven Rule Requirements", [
+          ["writing-state", "What form must the warrant take, and in whose name?",
+            "Written and in the name of the State of Florida",
+            "writing and state of florida", "in writing and in the name of the state of florida",
+            "written in the name of the state of florida", "written state of florida warrant",
+            { listId: "fl-lists-warrant-rule-writing-state" }],
+          ["offense", "What must the warrant say about the alleged crime?",
+            "Substantially describe the nature of the offense",
+            "nature of the offense", "nature of offense", "substantially state the offense",
+            "describe the offense", "offense description",
+            { listId: "fl-lists-warrant-rule-offense" }],
+          ["arrest-command", "What two actions must the warrant direct?",
+            "Command arrest and appearance before a judge",
+            "arrest and bring before a judge", "command arrest and bring before a judge",
+            "arrest and bring before judge", "arrest and appearance before judge",
+            "arrest and presentment", "arrest command",
+            { listId: "fl-lists-warrant-rule-arrest-command",
+              explanation: "The command concerns the person against whom the complaint was made." }],
+          ["identification", "How does the warrant identify the person sought, including when the name is unknown?",
+            "Name, or reasonably certain identification if unknown; photograph if reasonably available",
+            "defendant identification", "name or description", "name or identifying description",
+            "name or description and photograph", "name and photograph if available",
+            { listId: "fl-lists-warrant-rule-identification" }],
+          ["date-county", "Which two details record when and where the warrant was issued?",
+            "Date issued and county of issuance",
+            "date and county", "date and county of issuance", "issuance date and county",
+            "county and date", "date issued and county issued",
+            { listId: "fl-lists-warrant-rule-date-county" }],
+          ["judicial-signature", "How does the issuing official authenticate the warrant and identify the office held?",
+            "Judge's signature and office title, including a qualified electronic signature",
+            "judge signature and title", "judges signature and title", "signature and title of judge",
+            "judicial signature and title", "judge signature", "judges signature",
+            { listId: "fl-lists-warrant-rule-judicial-signature",
+              explanation: "Electronic signing requires the affiant's signature, a lawfully administered oath or affirmation, and reliable electronic means if submitted electronically." }],
+          ["bail-return", "If the defendant has a right to bail, what must the warrant say about release and the next appearance?",
+            "If a right to bail exists: bail or other release conditions, and a return date",
+            "bail or conditions and return date", "bail or release conditions and return date",
+            "bail and return date", "release conditions and return date",
+            "bail or other conditions of release and return date",
+            { listId: "fl-lists-warrant-rule-bail-return" }],
+        ]),
+        explanation: "These are seven cumulative rule groups; alternatives stay within their group. The six-item course checklist separates date from county and omits two formal groups. Bail or other release conditions and the return date are required for offenses carrying a right to bail.",
+        list: {
+          id: "fl-lists-arrest-warrant-rule-requirements",
+          title: "Arrest Warrant: Seven Rule Requirements",
+          prompt: "Recall all seven numbered requirement groups in Rule 3.121(a), in any order. Keep alternatives and conditional requirements within their group.",
+        },
+      },
+    ],
+  }),
+
   drill("counsel", "Appointed Counsel and Waiver", ["2", "1", "5, 13–14"],
     "Recall when counsel is appointed and what makes self-representation a valid choice.", [
       column("appointment", "Right to Appointed Counsel", [
@@ -96,21 +225,62 @@ export const floridaCriminalProcedureQuestions = [
     ], "Rule 3.111(b), (d)",
     "The 15-day notice for a no-incarceration order may be waived. Severe mental illness can prevent competent self-representation even when the defendant is competent to stand trial."),
 
-  drill("first-appearance", "First Appearance", ["3–4", "2", "5"],
-    "Recall the first-appearance deadline, record, and advice to the defendant.", [
+  criminalGrid({
+    id: "first-appearance",
+    title: "First Appearance",
+    prompt: "Recall the first-appearance deadline, record, and advice to the defendant.",
+    sourceLabel: "Fla. R. Crim. P. 3.130(b)(1) — October 1, 2026 compilation, pp. 54–55",
+    courseSources: [
+      "Florida Criminal Procedure Slide Notes.pdf — PDF pp. 3–4.",
+      "Florida Criminal Procedure Slide Outline.pdf — PDF pp. 2.",
+      "FL.Flowers.CriminalProcedure.pdf — PDF pp. 5 (supplemental course coverage).",
+      "Current-rule reference: Rule 3.130(a)–(c).",
+      "Florida Criminal Procedure Slide Notes.pdf — PDF p. 4, Advice to Defendant at First Appearance.",
+      "Official reference: Fla. R. Crim. P. 3.130(b)(1)(A)–(C), with the introductory charge-and-complaint requirement. Verified October 24, 2026.",
+    ],
+    columns: [
       column("appearance", "The Hearing", [
         ["time", "Maximum time from arrest to first appearance unless lawfully released", "24 hours", "24", "twenty four hours"],
         ["officer", "The arrested person must be brought before this official", "Judicial officer", "judge"],
         ["remote", "Authorized remote method for the appearance", "Audiovisual device", "electronic audiovisual device", "audio video", "video conference", "videoconference"],
         ["record", "An official record of the proceeding must be made: yes or no?", "Yes", "required"],
       ]),
-      column("advice", "Required Advice", [
-        ["charges", "Subject of the explanation and copy supplied to the defendant", "Charges", "the charges", "complaint"],
-        ["silence", "Right that protects the defendant from having to speak", "Remain silent", "silence", "right to remain silent"],
-        ["counsel", "Right to a lawyer of choice or appointment if indigent", "Counsel", "right to counsel", "attorney", "lawyer"],
-        ["communication", "Means must be supplied to communicate with counsel, family, or these people", "Friends", "friends or family"],
-      ]),
-    ], "Rule 3.130(a)–(c)"),
+      {
+        ...column("advice", "Required Advice", [
+          ["charges", "What must the judge explain, and which document must the defendant receive?",
+            "Notice of the charge and a copy of the complaint",
+            "charge and complaint", "charges and complaint", "charges and copy of complaint",
+            "notice of charges", "advised of charges", "charges", "explain charges", "the charges",
+            { listId: "fl-lists-first-appearance-advice-charge-complaint",
+              explanation: "The judge must immediately inform the defendant of the charge, including any alleged probation or community-control violation, and supply a copy of the complaint." }],
+          ["silence", "What warning concerns speaking and the use of statements?",
+            "Right to remain silent; statements may be used against the defendant",
+            "right to remain silent", "remain silent", "right to silence", "silence",
+            "silence and use warning", "not required to say anything",
+            "anything said may be used against defendant",
+            { listId: "fl-lists-first-appearance-advice-silence-warning" }],
+          ["counsel", "What right addresses legal representation and inability to pay?",
+            "If unrepresented: right to counsel, appointed if unable to afford counsel",
+            "right to counsel", "counsel", "appointed counsel", "appointment of counsel",
+            "right to an attorney", "right to a lawyer", "counsel if indigent", "attorney", "lawyer",
+            { listId: "fl-lists-first-appearance-advice-counsel",
+              explanation: "The advice addresses an unrepresented defendant's right to counsel and appointment when financially unable to afford counsel." }],
+          ["communication", "What right lets the defendant contact others, with help if needed?",
+            "Right to communicate with counsel, family, or friends; reasonable means if necessary",
+            "right to communicate", "communication rights", "right of communication",
+            "communicate with counsel family or friends", "communicate with counsel family and friends",
+            "communication with counsel family or friends", "communicate with family or friends",
+            { listId: "fl-lists-first-appearance-advice-communication" }],
+        ]),
+        explanation: "The four groups combine notice of the charge with the three rights in (A)–(C); conditions remain inside each group. If prerecorded video provides the rights advice, Rule 3.130(b)(2) also requires individual confirmation that the defendant could view and understands it. Hearing timing and other counsel procedures are separate from this advice list.",
+        list: {
+          id: "fl-lists-first-appearance-advice",
+          title: "First Appearance: Four Advice Groups",
+          prompt: "Recall the four advice groups under Florida Rule 3.130(b)(1), in any order. This list covers advice to the defendant, rather than every first-appearance procedure.",
+        },
+      },
+    ],
+  }),
 
   drill("pretrial-release", "Pretrial Release and Detention", ["4", "2", "5–6"],
     "Recall the release framework and the purposes that release conditions must protect.", [
