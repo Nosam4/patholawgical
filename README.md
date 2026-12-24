@@ -1,7 +1,7 @@
 # RulePath
 
-RulePath opens to **Overview of Florida Law**. Choose **Drills** for 286
-questions across ten subjects or **Lists** for 13 focused checklists
+RulePath opens to **Overview of Florida Law**. Choose **Drills** for 298
+questions across eleven subjects or **Lists** for 13 focused checklists
 drawn from those same questions. **Survey**
 and **Multistate** have their own course tabs. Visiting an empty tab keeps your
 place in Overview, including any draft still on screen.
@@ -57,6 +57,9 @@ port has separate browser storage. Git archives preserve the curriculum only.
   review depths. Practice tracing proceeds, comparing creditors, and applying
   default remedies. Each drill points to the Bruce handout and Florida law.
   See [coverage and model UCC comparisons](docs/secured-transactions-curriculum.md).
+- **FL UCC 3 & 9 Review** has 12 drills with 79 blanks based on Phil Sandon’s
+  workshop. Select it under **Drills** after UCC 9. Its scores and saved runs
+  are separate from UCC 3 and UCC 9. See [review depths and sources](docs/overview-review-levels.md#fl-ucc-3--9-review).
 - Overview of Florida Law → **Florida Criminal Procedure** adds course-based
   recall drills across Core, Standard, and Comprehensive, with source-page
   references and clarifications for updated Florida rules. See

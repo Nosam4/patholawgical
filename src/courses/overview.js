@@ -1,5 +1,6 @@
 import { securedTransactionsQuestions } from "../securedTransactionsQuestions.js";
 import { commercialPaperQuestions } from "../commercialPaperQuestions.js";
+import { floridaUccReviewQuestions } from "../floridaUccReviewQuestions.js";
 import { floridaCivilProcedureQuestions } from "../floridaCivilProcedureQuestions.js";
 import { floridaCivilProcedureTimelineQuestions } from "../floridaCivilProcedureTimelines.js";
 import { floridaCriminalProcedureQuestions } from "../floridaCriminalProcedureQuestions.js";
@@ -121,6 +122,11 @@ export default {
       id: "ucc-9-secured-transactions",
       title: "UCC 9: Secured Transactions",
       questions: securedTransactionsQuestions,
+    },
+    {
+      id: "fl-ucc-3-9-review",
+      title: "FL UCC 3 & 9 Review",
+      questions: floridaUccReviewQuestions,
     },
     {
       id: "florida-civil-procedure",

@@ -1,4 +1,5 @@
 import { securedTransactionsLevels } from "./securedTransactionsQuestions.js";
+import { floridaUccReviewLevels } from "./floridaUccReviewQuestions.js";
 import { floridaBusinessEntitiesLevels } from "./floridaBusinessEntitiesQuestions.js";
 import { floridaTrustsLevels } from "./floridaTrustsQuestions.js";
 import { floridaWillsLevels } from "./floridaWillsQuestions.js";
@@ -46,6 +47,7 @@ export const OVERVIEW_QUESTION_LEVELS = Object.freeze({
   "ucc-3-transfer-warranties": "standard",
 
   ...securedTransactionsLevels,
+  ...floridaUccReviewLevels,
 
   // Florida civil procedure: Core follows starting, defending, and resolving a
   // suit; Standard expands discovery, parties, management, and later remedies.

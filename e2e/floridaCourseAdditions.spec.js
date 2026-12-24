@@ -6,7 +6,7 @@ import { OVERVIEW_COURSE_ID, getOverviewSubjects } from "../src/overviewReview.j
 const overview = courseCatalog.find((course) => course.id === OVERVIEW_COURSE_ID);
 const subjectIds = [
   "florida-trusts", "florida-wills", "florida-evidence-distinctions", "ucc-9-secured-transactions",
-  "florida-partnerships", "florida-corporations",
+  "florida-partnerships", "florida-corporations", "fl-ucc-3-9-review",
 ];
 
 async function openSubject(page, subjectId, level = "core") {

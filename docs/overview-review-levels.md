@@ -12,6 +12,7 @@ Each cell gives **drills / answer blanks**, including overlap among drills. Coun
 | --- | ---: | ---: | ---: |
 | UCC 3 | 7 / 53 | 10 / 70 | 10 / 70 |
 | UCC 9: Secured Transactions | 15 / 87 | 36 / 231 | 46 / 299 |
+| FL UCC 3 & 9 Review | 6 / 40 | 10 / 68 | 12 / 79 |
 | Florida Civil Procedure | 11 / 96 | 21 / 177 | 26 / 213 |
 | Florida Civil Procedure: Timelines | 2 / 31 | 7 / 86 | 34 / 283 |
 | Florida Criminal Procedure | 18 / 134 | 26 / 189 | 35 / 250 |
@@ -20,7 +21,7 @@ Each cell gives **drills / answer blanks**, including overlap among drills. Coun
 | Florida Trusts | 11 / 61 | 21 / 112 | 24 / 124 |
 | Florida Wills | 13 / 74 | 25 / 140 | 28 / 158 |
 | Florida Evidence Distinctions | 15 / 87 | 28 / 162 | 33 / 189 |
-| **Total** | **111 / 758** | **215 / 1457** | **286 / 1945** |
+| **Total** | **117 / 798** | **225 / 1525** | **298 / 2024** |
 
 The [13 Lists](overview-lists-pilot.md) reuse 56 of these blanks. Switching
 from Lists to a Drill outside the selected depth raises the depth just enough
@@ -45,6 +46,30 @@ leases, consignments, enforcement and redemption. Comprehensive adds possession
 duties, accessions, commingling, filing problems, interstate changes, future
 advances, negotiable collateral, fixtures, an inventory dispute and enforcement
 violations. See [handout coverage and Florida distinctions](secured-transactions-curriculum.md).
+
+### FL UCC 3 & 9 Review
+
+This separate subject follows Phil Sandon’s four-page workshop
+(`FL.Sandon.FLReview_UCC3and9.pdf`). Each drill includes the relevant PDF
+pages and a Florida statute link. The existing UCC 3 and UCC 9 subjects
+keep their own questions, lists and progress.
+
+Core covers negotiability, negotiation, enforcement, defenses, attachment,
+filing and priority. Standard adds the parties to notes and checks, changes
+to collateral, repossession, sale, acceptance and redemption. Comprehensive
+adds accord and satisfaction and a café problem that pairs a note with the
+equipment securing it.
+
+For negotiation under [§ 673.2011](https://www.flsenate.gov/Laws/Statutes/2026/673.2011),
+check whether the paper is payable to bearer or to an identified person.
+The distinction applies to both notes and drafts.
+
+For ordinary competing perfected interests, [§ 679.322](https://www.flsenate.gov/Laws/Statutes/2026/679.322)
+calls for comparing filing and perfection dates and checking for gaps.
+When two purchase-money interests qualify for special priority,
+[§ 679.324(7)](https://www.flsenate.gov/Laws/Statutes/2026/679.324) gives
+the seller’s price claim priority over the enabling lender’s claim.
+Other qualifying conflicts follow the general rules.
 
 ### Florida Civil Procedure
 
@@ -113,6 +138,6 @@ Course material panel. See [coverage and corrections](florida-evidence-distincti
 
 ## Maintenance
 
-`src/overviewReview.js` defines the minimum levels and imports explicit classifications for Secured Transactions, Partnerships, Corporations, Trusts, Wills, and Evidence Distinctions. Every current Overview drill ID is classified. New IDs fall back to Comprehensive at runtime so they remain accessible without silently expanding Core. The catalog-coverage test fails until each new drill receives an explicit classification. Filtering another course returns its original subjects unchanged.
+`src/overviewReview.js` defines the minimum levels and imports explicit classifications for Secured Transactions, FL UCC 3 & 9 Review, Partnerships, Corporations, Trusts, Wills, and Evidence Distinctions. Every current Overview drill ID is classified. New IDs fall back to Comprehensive at runtime so they remain accessible without silently expanding Core. The catalog-coverage test fails until each new drill receives an explicit classification. Filtering another course returns its original subjects unchanged.
 
 The review selector does not introduce time-limited sessions, adaptive selection, difficulty settings, or progress migrations. New curriculum drills receive separate persistent IDs.

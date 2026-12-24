@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { courseCatalog as active } from "../src/activeCourses.js";
 import { courseCatalog as original } from "../src/courseData.js";
-import { OVERVIEW_COURSE_ID } from "../src/overviewReview.js";
+import { OVERVIEW_COURSE_ID, getOverviewSubjects } from "../src/overviewReview.js";
 import { overviewListsCourse } from "../src/overviewLists.js";
 import { getQuestionAnswers, STORAGE_KEY } from "../src/quizLogic.js";
 import { saveRun } from "../src/studyProgress.js";
@@ -26,7 +26,7 @@ test("Overview opens in Core and keeps an unfinished drill when visiting empty c
   await expect(page.getByLabel("Select class", { exact: true })).toHaveCount(0);
   await expect(mode(page, "Drills")).toHaveAttribute("aria-pressed", "true");
   await expect(depth(page)).toHaveValue("core");
-  await expect(subject(page).locator("option")).toHaveCount(10);
+  await expect(subject(page).locator("option")).toHaveCount(11);
   await depth(page).selectOption("standard");
   await subject(page).selectOption("florida-civil-procedure-timelines");
   await question(page).selectOption("fl-civpro-timelines-service");
@@ -46,6 +46,33 @@ test("Overview opens in Core and keeps an unfinished drill when visiting empty c
   await expect(depth(page)).toHaveValue("standard");
   await expect(question(page)).toHaveValue("fl-civpro-timelines-service");
   await expect(draft).toHaveValue("unfinished answer");
+});
+
+test("FL UCC 3 & 9 Review saves progress separately from both original UCC subjects", async ({ page }) => {
+  await page.goto("./");
+  const core = getOverviewSubjects(active.find((course) => course.id === OVERVIEW_COURSE_ID));
+  const runs = ["fl-ucc-3-9-review", "ucc-3", "ucc-9-secured-transactions"].map((id, index) => {
+    const drill = core.find((item) => item.id === id).questions[0];
+    return { id, drill, solved: getQuestionAnswers(drill).slice(0, index + 1) };
+  });
+  await expect(subject(page).locator('option[value="fl-ucc-3-9-review"]')).toHaveText("FL UCC 3 & 9 Review");
+  for (const { id, solved } of runs) {
+    await subject(page).selectOption(id);
+    await expect(page.locator(".answer-value")).toHaveCount(0);
+    for (const entry of solved) {
+      const input = page.locator(`[data-answer-id="${entry.id}"] input`);
+      await input.fill(entry.answer);
+      await input.press("Enter");
+    }
+    await expect(page.locator(".save-state")).toContainText("Progress saved");
+  }
+
+  await page.reload();
+  for (const { id, drill, solved } of runs) {
+    await subject(page).selectOption(id);
+    await expect(question(page)).toHaveValue(drill.id);
+    await expect(page.locator(".answer-value")).toHaveText(solved.map((entry) => entry.answer));
+  }
 });
 
 test("all Overview questions and lists are selectable in catalog order", async ({ page }) => {
