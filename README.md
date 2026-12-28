@@ -8,6 +8,21 @@ place in Overview, including any draft still on screen.
 
 [GitHub Pages site](https://nosam4.github.io/patholawgical/)
 
+## Today's Drills
+
+The [preset schedule](src/studySchedule.js) runs from January 4 through
+July 26, 2027. Overview uses your device's date and shows the nearest
+scheduled day before or after that range. Choose **Start Today's Drills**
+or select a title, then use **Next drill** to move through the session.
+Use **View schedule** to open any week and choose a day.
+
+Mondays and Wednesdays cover new material and review. Fridays revisit
+earlier drills and Lists. Saturday prompts use your own multiple-choice
+materials. The other days are free for rest or catch-up.
+
+The schedule adds no tracking. It stays the same regardless of scores or
+missed days. Existing drills and Lists keep their usual saved runs and scores.
+
 ## Back up or restore progress
 
 Use **Progress backup → Export progress** in the browser and at the address

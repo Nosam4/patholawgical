@@ -3,6 +3,7 @@ import { courseCatalog } from "@catalog";
 import FlowchartStage from "./FlowchartStage.jsx";
 import CompletionConfetti from "./CompletionConfetti.jsx";
 import ProgressBackup from "./ProgressBackup.jsx";
+import TodaysDrills from "./TodaysDrills.jsx";
 import {
   findMatchingAnswer,
   findNextFieldAnswerId,
@@ -280,12 +281,14 @@ export default function App() {
   const [runStarted, setRunStarted] = useState(false);
   const [confettiBurst, setConfettiBurst] = useState(0);
   const controlsRef = useRef(null);
+  const quizRef = useRef(null);
   const randomBagsRef = useRef(new Map());
 
   const [courseId, setCourseId] = useState(firstCourse?.id ?? "");
   // Visiting an empty course leaves the current study session and drafts intact.
   const [emptyCourse, setEmptyCourse] = useState(null);
   const [overviewReviewLevel, setOverviewReviewLevel] = useState("core");
+  const [assignment, setAssignment] = useState(null);
   const [subjectId, setSubjectId] = useState(firstSubject?.id ?? "");
   const [questionId, setQuestionId] = useState(firstQuestion?.id ?? "");
   const [guessedIds, setGuessedIds] = useState(() => new Set());
@@ -337,6 +340,14 @@ export default function App() {
   const resumable = latestResumableRun(courseCatalog, progressMap);
 
   useEffect(() => progressStore.subscribe(setProgressMap), [progressStore]);
+
+  // Bring the assigned exercise into view, including when moving on from the
+  // bottom of a long drill. Lists already focus their own entry field.
+  useEffect(() => {
+    if (!assignment || !quizRef.current) return;
+    if (!isListRecall) quizRef.current.focus({ preventScroll: true });
+    quizRef.current.scrollIntoView({ block: "start" });
+  }, [assignment, isListRecall]);
 
   async function persistRun(nextGuesses, closed = false, nextTargets = targets, nextPractice = practice, newRun = false) {
     const session = activeSessionRef.current;
@@ -428,6 +439,7 @@ export default function App() {
   }, [question?.id]);
 
   function resetRun(nextMessage = "Fresh run started.", nextQuestionId = questionId) {
+    if (nextQuestionId !== questionId) setAssignment(null);
     activeSessionRef.current = { questionId: nextQuestionId, runId: null };
     setConfettiBurst(0);
     setTargetIds(null);
@@ -521,6 +533,18 @@ export default function App() {
     setPractice(run.practice);
     setRunStarted(true);
     setMessage(`${nextQuestion.title}. Saved run resumed.`);
+  }
+
+  function openAssignment({ course, subject, question }, day, index) {
+    selectStudyQuestion(course, subject, question);
+    if (course.id === OVERVIEW_COURSE_ID) {
+      setOverviewReviewLevel(getOverviewQuestionLevel(question.id));
+    }
+    if (question.id !== questionId || runClosed) {
+      loadQuestionRun(question, question.recallMode === "list"
+        ? "Recall the items in any order." : "Choose a blank and start filling from memory.");
+    }
+    setAssignment({ day, index });
   }
 
   function markCorrect(answerEntry) {
@@ -720,6 +744,10 @@ export default function App() {
       {confettiBurst > 0 ? <CompletionConfetti key={confettiBurst} /> : null}
       {header}
 
+      {!isArchive && isOverviewBank && (
+        <TodaysDrills assignment={assignment} onOpen={openAssignment} onExit={() => setAssignment(null)} />
+      )}
+
       <section className={`panel controls-panel${!isArchive && isOverviewBank ? " overview-controls" : ""}`}>
         {isArchive ? (
           <div className="control-group">
@@ -833,7 +861,7 @@ export default function App() {
         </section>
       ) : null}
 
-      <section className="panel quiz-panel">
+      <section className="panel quiz-panel" ref={quizRef} tabIndex={-1}>
         <div className="quiz-heading">
           <div>
             <p className="mode-label">{questionTypeLabel(question)}</p>
