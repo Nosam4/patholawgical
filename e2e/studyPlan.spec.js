@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { studySchedule } from "../src/studySchedule.js";
 
 const plan = (page) => page.getByRole("region", { name: /today['’]s drills/i });
 const button = (page, name) => page.getByRole("button", { name });
@@ -64,6 +65,25 @@ test("mobile date controls preview a rest day and jump to Friday's Lists and dri
   await button(page, /next drill/i).click();
   await expect(page.locator(".answer-slot input").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await storage(page)).toEqual([{}, {}]);
+});
+
+test("a full Friday review opens every scheduled item on mobile without saving a session", async ({ page }) => {
+  const friday = studySchedule.find(({ date }) => date === "2027-07-23");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.clock.setFixedTime(new Date(friday.date + "T12:00:00-04:00"));
+  await page.reload();
+  await expect(plan(page).getByRole("listitem")).toHaveCount(friday.tasks.length);
+  await expect(plan(page)).toContainText("Summary Judgment and Settlement");
+  await expect(plan(page)).toContainText("Nonadversary Probable Cause");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await startToday(page).click();
+  for (const [index, task] of friday.tasks.entries()) {
+    if (index) await button(page, /next drill/i).click();
+    await expect(question(page)).toHaveValue(task.id);
+  }
+  await button(page, /finish session/i).click();
+  await expect(startToday(page)).toBeVisible();
   expect(await storage(page)).toEqual([{}, {}]);
 });
 

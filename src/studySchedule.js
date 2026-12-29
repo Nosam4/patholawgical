@@ -7,9 +7,9 @@ export const STUDY_START = "2027-01-04";
 export const STUDY_END = "2027-07-26";
 
 const subjects = new Map(overview.subjects.map(({ id, questions }) => [id, questions]));
-const lists = new Set(overviewListQuestions.map(({ id }) => id));
-const blanks = new Map(overview.subjects.flatMap(({ questions }) =>
-  questions.map((q) => [q.id, getQuestionAnswerCount(q)])));
+const lists = new Map(overviewListQuestions.map(({ id, drillId }) => [id, drillId]));
+const blanks = new Map([...overview.subjects.flatMap(({ questions }) => questions), ...overviewListQuestions]
+  .map((q) => [q.id, getQuestionAnswerCount(q)]));
 
 // Use the first depth at which a drill appears. Standard includes Core in the
 // browser, but the second pass through each subject adds only the new drills.
@@ -36,7 +36,8 @@ function tasks(ids, kind = "review") {
 }
 
 // Split whole drills in course order at the nearest equal share of blanks.
-// Each week specifies its topic, Friday review and optional Saturday set.
+// Friday includes a full drill from each procedure subject every week
+// after January. Keep these selections in place when adding spaced reviews.
 function studyWeeks(phase, ids, ...weeks) {
   const total = ids.reduce((sum, id) => sum + blanks.get(id), 0);
   const sessions = Array.from({ length: weeks.length * 2 }, () => []);
@@ -85,7 +86,7 @@ const weeks = [
       "fl-crimpro-first-appearance", "fl-civpro-defaults-and-dismissals"]]),
   ...studyWeeks("Core", core("florida-wills"),
     ["Wills", ["fl-wills-execution", "fl-wills-homestead", "fl-evid-dist-prior-statements",
-      "fl-crimpro-charging-documents", "fl-lists-waivable-defenses"]]),
+      "fl-crimpro-charging-documents", "fl-lists-waivable-defenses", "fl-civpro-jurisdiction"]]),
   ...studyWeeks("Core", core("florida-trusts"),
     ["Trusts", ["fl-trusts-spendthrift", "fl-wills-elective-share",
       "fl-crimpro-speedy-expiration", "fl-civpro-timelines-clock-rules"]]),
@@ -106,20 +107,20 @@ const weeks = [
   // March 29 – June 6
   ...studyWeeks("Standard", standard(civil, timelines),
     ["Civil Procedure and Discovery", ["fl-lists-initial-disclosures", "fl-civpro-discovery-devices",
-      "fl-crimpro-pleas", "fl-evid-dist-opinions"]],
+      "fl-crimpro-pleas", "fl-evid-dist-opinions", "fl-civpro-answers-and-amendments"]],
     ["Civil Procedure Timelines", ["fl-civpro-numbers-to-know", "fl-crimpro-speedy-demand"]]),
   ...studyWeeks("Standard", standard(criminal),
     ["Criminal Procedure", ["fl-crimpro-pretrial-release", "fl-crimpro-speedy-extensions",
-      "fl-civpro-timelines-service", "fl-evid-dist-marital-privilege"]]),
+      "fl-civpro-timelines-service", "fl-evid-dist-marital-privilege", "fl-crimpro-courts-and-process"]]),
   ...studyWeeks("Standard", standard(evidence),
     ["Evidence Distinctions", ["fl-evid-dist-lawyer-privilege", "fl-evid-dist-unavailable-declarants",
       "fl-crimpro-depositions", "fl-civpro-depositions"]]),
   ...studyWeeks("Standard", standard("florida-wills"),
     ["Wills and Estates", ["fl-wills-revival", "fl-wills-creditor-deadlines", "fl-trusts-substitutes",
-      "fl-civpro-post-trial", "fl-lists-first-appearance-advice"]]),
+      "fl-civpro-post-trial", "fl-lists-first-appearance-advice", "fl-crimpro-insanity"]]),
   ...studyWeeks("Standard", standard("florida-trusts"),
     ["Trusts and Trustees", ["fl-trusts-creditor-exceptions", "fl-trusts-liability", "fl-wills-antilapse",
-      "fl-crimpro-judgment-of-acquittal", "fl-lists-waivable-defenses"]]),
+      "fl-crimpro-judgment-of-acquittal", "fl-lists-waivable-defenses", "fl-civpro-remedies"]]),
   ...studyWeeks("Standard", standard(partnerships, corporations),
     ["Partnerships and Corporations", ["fl-be-gp-dissociation", "fl-be-veil-piercing",
       "fl-civpro-counterclaims-and-crossclaims", "fl-crimpro-jury-waiver-and-alternates"]],
@@ -138,7 +139,7 @@ const weeks = [
     "fl-crimpro-arrest-warrant-rule-requirements", "fl-crimpro-judicial-disqualification-and-contempt",
   ], ["Civil Procedure and Warrants", ["fl-lists-class-prerequisites",
     "fl-lists-arrest-warrant-course-contents", "fl-lists-arrest-warrant-rule-requirements",
-    "fl-civpro-timelines-clock-rules"]]),
+    "fl-civpro-timelines-clock-rules", "fl-crimpro-witnesses-and-jury-view"]]),
   ...studyWeeks("Comprehensive", [
     "fl-crimpro-joinder-and-severance", "fl-crimpro-discovery", "fl-crimpro-suppression-and-venue",
     "fl-evid-dist-routine-practice", "fl-evid-dist-former-testimony", "fl-evid-dist-supported-testimony",
@@ -162,19 +163,72 @@ const weeks = [
     ["fl-crimpro-first-appearance", "fl-crimpro-speedy-default", "fl-crimpro-speedy-demand",
       "fl-crimpro-speedy-expiration"],
     ["fl-evid-dist-character", "fl-evid-dist-prior-statements", "fl-evid-dist-former-testimony",
-      "fl-lists-waivable-defenses", "fl-lists-first-appearance-advice"]),
+      "fl-lists-waivable-defenses", "fl-lists-first-appearance-advice", "fl-civpro-timelines-resolution",
+      "fl-crimpro-preliminary-hearing-and-charges"]),
   finalWeek("Estates, Business Entities and the UCC",
     ["fl-wills-spouse-intestacy", "fl-wills-homestead", "fl-trusts-spendthrift", "fl-trusts-loyalty"],
     ["fl-be-gp-authority-liability", "fl-be-llc-voting", "fl-be-director-duties", "fl-be-director-conflicts"],
     ["fl-lists-negotiable-instrument-requirements", "fl-lists-attachment-requirements",
-      "fl-ucc-review-priority", "fl-lists-first-appearance-advice", "fl-lists-waivable-defenses"]),
+      "fl-ucc-review-priority", "fl-lists-first-appearance-advice", "fl-lists-waivable-defenses",
+      "fl-civpro-jurisdiction", "fl-crimpro-pretrial-release"]),
   finalWeek("Mixed Review and Deadlines",
     ["fl-civpro-timelines-service", "fl-civpro-timelines-discovery", "fl-crimpro-speedy-expiration"],
     ["fl-wills-execution", "fl-trusts-creation", "fl-evid-dist-convictions", "fl-ucc-review-enforcement"],
     ["fl-lists-initial-disclosures", "fl-lists-articles-contents", "fl-lists-transfer-warranties",
-      "fl-lists-first-appearance-advice"]),
+      "fl-lists-first-appearance-advice", "fl-civpro-summary-judgment", "fl-crimpro-probable-cause"]),
   finalWeek("Light Review", ["fl-lists-claim-for-relief", "fl-lists-waivable-defenses"]),
 ];
+
+// Fill the preset once from the curriculum alone. Leave July 26 for the two
+// optional Lists and preserve the order of the original assignments.
+function addSpacedReviews() {
+  const fullWeeks = weeks.slice(0, -1);
+  // One unit per blank, plus one for opening each drill or List.
+  const weight = (id) => blanks.get(id) + 1;
+  const sessions = fullWeeks.flatMap(({ monday, wednesday, friday }, week) =>
+    [monday, wednesday, friday].map((items) => ({
+      week, items, load: items.reduce((sum, { id }) => sum + weight(id), 0),
+    })));
+  const drills = new Map();
+  for (const { week, items } of sessions) {
+    for (const { id, kind } of items) {
+      if (kind === "new") drills.set(id, { first: week, reviews: new Set(), listWeeks: new Set() });
+      const drill = drills.get(lists.get(id) ?? id);
+      if (kind === "list") drill.listWeeks.add(week);
+      if (kind === "review" && week > drill.first) drill.reviews.add(week);
+    }
+  }
+
+  // Count previously scheduled full reviews in distinct later weeks. If
+  // there is only one, fill the other side of the eight-week mark for Core.
+  const pending = [];
+  for (const [id, { first, reviews }] of drills) {
+    const level = getOverviewQuestionLevel(id);
+    if (level === "core" && reviews.size < 2) {
+      const [existing] = reviews;
+      const later = first + 8;
+      if (!reviews.size || existing >= later) pending.push({ id, start: first + 2, end: first + 5 });
+      if (!reviews.size || existing < later) pending.push({ id, start: later, end: fullWeeks.length - 1 });
+    } else if (level === "standard" && !reviews.size) {
+      pending.push({ id, start: first + 2, end: first + 10 });
+    }
+  }
+
+  // Place the least flexible reviews first. Avoid linked Lists that week
+  // and keep new repeats at least three weeks apart from other full reviews.
+  pending.sort((a, b) => (a.end - a.start) - (b.end - b.start) || blanks.get(b.id) - blanks.get(a.id));
+  for (const { id, start, end } of pending) {
+    const { reviews, listWeeks } = drills.get(id);
+    const options = sessions.filter(({ week }) => week >= start && week <= end &&
+      !listWeeks.has(week) && [...reviews].every((other) => Math.abs(week - other) >= 3));
+    const day = options.reduce((best, slot) => slot.load < best.load ? slot : best);
+    day.items.push({ id, kind: "review" });
+    day.load += weight(id);
+    reviews.add(day.week);
+  }
+}
+
+addSpacedReviews();
 
 // UTC arithmetic keeps the preset calendar independent of daylight saving.
 // The caller selects today's entry using the device's local date.

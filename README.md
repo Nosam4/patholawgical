@@ -20,6 +20,11 @@ Mondays and Wednesdays cover new material and review. Fridays revisit
 earlier drills and Lists. Saturday prompts use your own multiple-choice
 materials. The other days are free for rest or catch-up.
 
+Every Core drill returns in at least two different later weeks. Each
+additional Standard drill returns in at least one later week. Only full
+drills count toward these targets. Every Friday from February 5 through
+July 23 includes full reviews of both Civil and Criminal Procedure.
+
 The schedule adds no tracking. It stays the same regardless of scores or
 missed days. Existing drills and Lists keep their usual saved runs and scores.
 

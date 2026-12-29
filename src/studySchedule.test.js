@@ -69,6 +69,43 @@ test("each of the 117 Core and 108 additional Standard drills is introduced exac
   }
 });
 
+test("full reviews cover every Core drill in at least two later weeks and Standard drill in at least one", () => {
+  const drills = new Map();
+  for (const { week, tasks } of studySchedule) {
+    for (const { id, kind } of tasks) {
+      if (kind === "new") drills.set(id, { firstWeek: week, reviewWeeks: new Set() });
+      if (kind !== "review") continue;
+      const { firstWeek, reviewWeeks } = drills.get(id);
+      if (week > firstWeek) reviewWeeks.add(week);
+    }
+  }
+  for (const id of drillIds) {
+    const level = getOverviewQuestionLevel(id);
+    if (level === "comprehensive") continue;
+    const { reviewWeeks } = drills.get(id);
+    assert.ok(reviewWeeks.size >= (level === "core" ? 2 : 1),
+      `${id} (${level}) reviewed in ${reviewWeeks.size} later weeks`);
+  }
+});
+
+test("every Friday after January revisits full Civil and Criminal Procedure drills from earlier weeks", () => {
+  const subjects = new Map(overview.subjects.flatMap((subject) =>
+    subject.questions.map(({ id }) => [id, subject.id])));
+  const introduced = new Map();
+  let fridays = 0;
+  for (const { date, week, tasks } of studySchedule) {
+    for (const task of tasks) if (task.kind === "new") introduced.set(task.id, week);
+    if (date < "2027-02-01" || new Date(date).getUTCDay() !== 5) continue;
+    fridays++;
+    const reviews = tasks.filter(({ id, kind }) => kind === "review" && introduced.get(id) < week)
+      .map(({ id }) => subjects.get(id));
+    assert.ok(reviews.includes("florida-civil-procedure") || reviews.includes("florida-civil-procedure-timelines"),
+      `Week ${week} is missing Civil Procedure`);
+    assert.ok(reviews.includes("florida-criminal-procedure"), `Week ${week} is missing Criminal Procedure`);
+  }
+  assert.equal(fridays, 25);
+});
+
 test("targeted Comprehensive work gives way to mixed final review", () => {
   const targeted = tasksBetween("2027-06-07", "2027-07-04");
   assert.ok(targeted.some(({ id, kind }) => kind !== "list" && getOverviewQuestionLevel(id) === "comprehensive"));
@@ -77,4 +114,7 @@ test("targeted Comprehensive work gives way to mixed final review", () => {
   const reviews = new Set(final.filter(({ kind }) => kind === "review").map(({ id }) => id));
   const subjects = overview.subjects.filter(({ questions }) => questions.some(({ id }) => reviews.has(id)));
   assert.ok(subjects.length > 1);
+  const lastDay = studySchedule.at(-1);
+  assert.match(lastDay.note, /optional/i);
+  assert.deepEqual(lastDay.tasks.map(({ id }) => id), ["fl-lists-claim-for-relief", "fl-lists-waivable-defenses"]);
 });
